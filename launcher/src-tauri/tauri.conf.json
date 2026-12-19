@@ -1,0 +1,35 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "VIctory Bogdy Launcher",
+  "version": "2.1.0",
+  "identifier": "com.bybogdy.victory.launcher",
+  "build": {
+    "frontendDist": "../ui"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "title": "BY BOGDY AMD PORT PC EDITION",
+        "width": 1280,
+        "height": 760,
+        "minWidth": 1040,
+        "minHeight": 640,
+        "decorations": false,
+        "transparent": false,
+        "backgroundColor": "#0c0b0e",
+        "center": true,
+        "resizable": true
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src ipc: http://ipc.localhost; base-uri 'none'; form-action 'none'; object-src 'none'"
+    }
+  },
+  "bundle": {
+    "active": false,
+    "publisher": "VIctory Bogdy",
+    "copyright": "Copyright (c) 2026 VIctory Bogdy contributors. GPL-3.0-or-later",
+    "icon": ["icons/icon.ico"]
+  }
+}
