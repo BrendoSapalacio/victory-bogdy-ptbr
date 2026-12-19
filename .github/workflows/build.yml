@@ -2,9 +2,6 @@ name: Compilar Launcher Windows
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - main
 
 permissions:
   contents: read
@@ -27,15 +24,15 @@ jobs:
 
       - name: Instalar dependências
         working-directory: launcher
-        run: npm ci
+        run: npm install
 
-      - name: Compilar Launcher
+      - name: Compilar
         working-directory: launcher
         run: npm run build
 
-      - name: Disponibilizar executável
+      - name: Salvar executável
         uses: actions/upload-artifact@v4
         with:
           name: Launcher-PTBR-Windows
-          path: launcher/src-tauri/target/release/victory-bogdy-launcher.exe
+          path: launcher/src-tauri/target/release/*.exe
           if-no-files-found: error
