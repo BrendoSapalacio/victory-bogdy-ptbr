@@ -245,6 +245,35 @@ STRINGS.pt = {
   'clean.title':'Espaço livre', 'clean.note':'Somente arquivos criados pelo launcher: versões não escolhidas, downloads incompletos e registros com mais de 30 dias. Os caches de shaders nunca são removidos.',
   'clean.scan':'Verificar', 'clean.delete':'Excluir os itens selecionados', 'clean.ask':'Excluir os itens selecionados? Esta ação não pode ser desfeita.', 'clean.freed':'Liberado: ', 'clean.empty':'Nada para liberar.',
   'f10.k.language':'Idioma do menu F10', 'f10.v.en':'Inglês', 'f10.v.es':'Espanhol', 'f10.v.pt':'Português (Brasil)',
+  // Tradução complementar PT-BR — navegação, telas secundárias e diálogos.
+  'nav.saves':'Salvamentos', 'nav.storage':'Armazenamento', 'nav.pc':'Meu PC', 'nav.perf':'Desempenho', 'nav.mods':'Mods', 'nav.mobile':'Celular',
+  'hero.tagline':'Port experimental para PC, otimizado para placas de vídeo AMD.', 'dc.sub':'Participe da comunidade', 'nv.sub':'VIctory Suspect · para placas NVIDIA',
+  'kofi.title':'Pague um café', 'kofi.sub':'Apoie o projeto no Ko-fi', 'xmas.ribbon':'Feliz Natal e um próspero Ano Novo!', 'xmas.splash':'Feliz Natal!',
+  'cap.none':'Nenhum', 'cap.own':'Personalizado', 'close':'Fechar', 'findTables':'Localizar', 'pick':'Escolher…', 'off':'Desativado',
+  'f10.title':'Configurações do menu F10', 'f10.note':'Estas opções são aplicadas pelo menu do jogo. Algumas alterações exigem reiniciar o jogo.', 'f10.reset':'Restaurar padrões',
+  'fg.needsUpscaler':'A geração de quadros exige um modo de imagem com upscaling ativado.',
+  'fsrver.31':'FSR 3.1', 'fsrver.4':'FSR 4', 'fsrver.auto':'Automático (mais recente)',
+  'g.input':'Entrada', 'g.look':'Visual', 'g.other':'Outros', 'g.perf':'Desempenho', 'g.picture':'Imagem',
+  'gpu.suspect':'Placa de vídeo não reconhecida ou não compatível.', 'hdr.off':'Desativado', 'hdr.on':'Ativado', 'hdr.windowsOff':'HDR desativado no Windows',
+  'install.default':'Instalação padrão', 'install.label':'Opções de instalação', 'install.note':'Escolha as opções desejadas antes de instalar.',
+  'interior.game':'Padrão do jogo', 'interior.high':'Alto', 'interior.low':'Baixo', 'interior.medium':'Médio',
+  'key.a':'Tecla A', 'key.b':'Tecla B', 'key.back':'Voltar', 'key.enter':'Enter', 'key.space':'Espaço', 'key.x':'Tecla X', 'key.xdef':'Padrão X', 'key.y':'Tecla Y', 'key.ydef':'Padrão Y',
+  'last.button':'Ver resumo', 'last.title':'Última sessão',
+  'lvl.shadows':'Sombras locais limpas (RX 9000)', 'lvl.shadowsnote':'Reduz sombras em blocos em ambientes internos; as sombras das luminárias terão menos detalhes.',
+  'mem.auto':'VRAM automática (decisão do jogo; recomendado)', 'mem.inflate':'RAM para dados de streaming descompactados (MB; 0 = automático)', 'mem.kept':'Texturas detalhadas mantidas (MB; 0 = automático)', 'mem.note':'Aplicado ao clicar em JOGAR. Valores fora do intervalo não são salvos.', 'mem.reset':'Redefinir memória', 'mem.risk':'Acima de 88%, a placa pode ficar sem memória e causar travamentos ou reinicialização do driver.', 'mem.stream':'Orçamento de streaming (MB; 0 = padrão do jogo)', 'mem.title':'Memória (VRAM e RAM)', 'mem.vram':'Limite de VRAM (% da memória da placa disponível para o jogo)',
+  'm.title':'Menu', 'm.intro':'Configurações e atalhos do menu.', 'm.check':'Verificar', 'm.fps.h':'Contador de FPS', 'm.fps.p':'Exibe a taxa de quadros durante o jogo.', 'm.go.h':'Iniciar', 'm.go.p':'Inicie o jogo para aplicar as configurações.', 'm.add.h':'Adicionar', 'm.add.p':'Adicionar um item à lista.', 'm.away.h':'Ausente', 'm.away.p':'Nenhum item disponível.', 'm.moon.h':'Modo noturno', 'm.moon.p':'Ativa o tema escuro.', 'm.sun.h':'Modo claro', 'm.sun.p':'Ativa o tema claro.', 'm.pad.h':'Controle', 'm.pad.p':'Configurações do controle.', 'm.pin.h':'Fixar', 'm.pin.p':'Manter esta janela visível.', 'm.touch.h':'Toque', 'm.touch.p':'Opções de toque.', 'm.pad.b':'Configurar controle', 'm.pin.b':'Fixar janela', 'm.add.b':'Adicionar item', 'm.moon.b':'Modo noturno', 'm.sun.b':'Modo claro',
+  'mods.title':'Mods', 'mods.intro':'Mods opcionais. Eles ficam desativados por padrão.', 'mods.choice':'Escolha o mod que deseja instalar.', 'mods.credits':'Créditos', 'mods.credits.p':'Agradecimentos aos autores e colaboradores.', 'mods.install':'Instalar mod', 'mods.menu':'Menu Bogdy', 'mods.off.name':'Desativado', 'mods.repo':'Repositório', 'mods.uninstall':'Desinstalar', 'mods.warn':'Use por sua conta e risco.', 'mods.bogdy.by':'Por Bogdy', 'mods.lic.bogdy':'Licença do Bogdy',
+  'pc.analyse':'Analisar PC', 'pc.apply':'Aplicar', 'pc.check':'Verificar', 'pc.hw':'Hardware', 'pc.none':'Nenhuma informação disponível.', 'pc.note':'As recomendações são estimativas e podem não refletir o desempenho real.', 'pc.rec':'Recomendação', 'pc.title':'Meu PC', 'pc.unmeasured':'Ainda não medido',
+  'perf.compare':'Comparar', 'perf.copy':'Copiar', 'perf.issue':'Relatar problema', 'perf.note':'Os dados são coletados durante as sessões de jogo.', 'perf.title':'Desempenho', 'perf.view':'Visualizar',
+  'pic.1080fsr':'1440p (cena em 1080p) + AMD FSR (+FG)', 'pic.s':'Series S sem FSR', 'pic.x':'Series X (padrão do jogo)',
+  'play.amdDefault':'Padrão', 'play.amdNitidez':'Nitidez', 'play.amdProfile':'Perfil AMD', 'play.amdProfileNote':'Texturas mais nítidas, com a reverberação de convolução desativada. Se o volume do telefone ficar baixo nas chamadas, experimente o perfil Padrão.',
+  'play.cameraAuto':'Automático', 'play.cameraGame':'Usar configuração do F1', 'play.cameraOff':'Desativado', 'play.cameraOn':'Ativado', 'play.ultrawide':'Ultrawide (21:9, 32:9)', 'play.ultrawideAuto':'Automático: em telas mais largas que 16:9', 'play.ultrawideNote':'A resolução escolhida no menu F10 será usada exatamente e terá prioridade sobre a opção Imagem até você alterá-la aqui.', 'play.ultrawideOff':'Não', 'play.ultrawideOn':'Sim: proporção da sua tela', 'play.vehicleCamera':'Centralização automática da câmera do veículo',
+  'prep.cancel':'Cancelar', 'prep.skip':'Iniciar sem aguardar', 'profile.apply':'Aplicar perfil', 'profile.delete':'Excluir perfil', 'profile.label':'Nome do perfil', 'profile.ok':'Salvar', 'profile.own':'Personalizado', 'profile.save':'Salvar perfil',
+  'rep.copy':'Copiar caminho', 'rep.crashbtn':'Relatar travamento', 'rep.dump':'Incluir arquivo de despejo do travamento (pode ocupar alguns MB; sem dados pessoais)', 'rep.folder':'Abrir pasta do relatório', 'rep.help':'Anexe o ZIP ao relato. É necessária uma conta gratuita no site do projeto.', 'rep.issue':'Abrir relato no site do projeto', 'rep.k.bug':'Outro problema', 'rep.k.crash':'Travamento / fechamento', 'rep.k.perf':'Desempenho', 'rep.kind':'Tipo de problema', 'rep.note':'O que aconteceu (opcional)', 'rep.problem':'Relatar este problema', 'rep.step1':'Etapa 1: criar o relatório', 'rep.step2':'Etapa 2: abrir o relato', 'rep.title':'Relatar um problema', 'report.zip':'Criar relatório (ZIP)',
+  's.autoupd':'Atualizar o launcher automaticamente', 's.autoupdnote':'Ao abrir e periodicamente, verifica se há uma nova versão no site do projeto. Instala somente versões estáveis com SHA-256 válido. Se a atualização falhar, tenta restaurar a versão anterior.', 's.cap':'Limite', 's.closeplay':'Fechar o jogo', 's.closeplaynote':'Feche o jogo antes de continuar.', 's.fsrver':'Versão do FSR', 's.fx':'Efeitos', 's.fxnote':'Configurações de efeitos visuais.', 's.interior':'Qualidade dos interiores', 's.intro':'Configurações do launcher', 's.intronote':'As opções abaixo controlam o comportamento do launcher.', 's.invert':'Inverter', 's.rt':'Ray tracing', 's.sens':'Sensibilidade', 's.skipnote':'Pular esta etapa pode aumentar o tempo de carregamento.', 's.xmas':'Tema de Natal', 's.xmasnote':'Ativa ou desativa os elementos visuais de Natal.',
+  'saves.copies':'Cópias', 'saves.importDir':'Importar pasta', 'saves.importNote':'Importe uma pasta ou arquivo ZIP de salvamento.', 'saves.importZip':'Importar ZIP', 'saves.keep':'Manter cópia', 'saves.note':'Gerencie e faça cópias de segurança dos seus salvamentos.', 'saves.now':'Salvar agora', 'saves.over':'Substituir salvamento?', 'saves.title':'Salvamentos',
+  'settings.reserve':'Reserva de VRAM (MiB)', 'settings.room':'Espaço para texturas (% da VRAM)', 'settings.rtmissing':'A versão escolhida não oferece um controle de ray tracing que o launcher possa ativar.', 'settings.rtnote':'Melhora a iluminação, as sombras e os reflexos; custa cerca de 5 FPS. Na primeira execução, os shaders serão preparados.', 'settings.rtwins':'O ray tracing já está ativado; o modo de teste não será usado.', 'settings.tables':'Tabelas de textura BCPack (suas; não incluídas)',
+  'size.note':'O tamanho é estimado com base nos arquivos encontrados.', 'size.scan':'Verificar tamanho', 'size.title':'Tamanho', 'st.backupdir':'Pasta de backup', 'st.cachenote':'Os caches de shaders não são removidos.', 'st.caches':'Caches', 'st.default':'Padrão', 'st.measure':'Medir', 'st.note':'Gerencie o espaço usado pelo jogo e pelo launcher.', 'st.saves':'Salvamentos', 'st.savesnote':'Os arquivos de salvamento permanecem no seu computador.', 'st.settings':'Configurações', 'st.title':'Armazenamento',
 };
 
 let lang = (() => { try { return localStorage.getItem('lang') || 'pt'; } catch { return 'pt'; } })();
@@ -715,7 +744,7 @@ function renderRtNotes() {
   const has = !!versionSets && versionSets.includes('rt-lite');
   const none = noRtSwitch();
   $('#rt-note').textContent = isV22($('#play-version').value)
-    ? (lang === 'es' ? 'Hasta que toques este interruptor decide el menú del juego (F10); después se aplica al iniciar. La calidad se ajusta en F10.' : 'Until you use this switch the in-game menu (F10) decides; after that it applies at startup. Adjust quality in F10.')
+    ? (lang === 'es' ? 'Hasta que toques este interruptor decide el menú del juego (F10); después se aplica al iniciar. La calidad se ajusta en F10.' : (lang === 'pt' ? 'Até você alterar esta opção, quem decide é o menu do jogo (F10); depois, ela será aplicada na inicialização. Ajuste a qualidade no F10.' : 'Until you use this switch the in-game menu (F10) decides; after that it applies at startup. Adjust quality in F10.'))
     : t('settings.rtnote');
   $('#rt-switch').hidden = none; $('#rt-note').hidden = none;
   $('#play-rt-switch').hidden = none;
@@ -1125,9 +1154,9 @@ function etaText(s) {
 function preparationProgress(p) {
   const label = (message, percent = null) => showPrep(message, percent, p.tag);
   if (p.stage === 'start') return label(t('prep.start'));
-  if (p.stage === 'scanning') return label((lang === 'es' ? 'Buscando shaders · archivos revisados ' : 'Scanning shaders · files checked ') + p.done);
+  if (p.stage === 'scanning') return label((lang === 'es' ? 'Buscando shaders · archivos revisados ' : (lang === 'pt' ? 'Procurando shaders · arquivos verificados ' : 'Scanning shaders · files checked ')) + p.done);
   if (p.stage === 'shaders') return label(t('prep.shaders') + p.done);
-  if (p.stage === 'done') return label(lang === 'es' ? 'Preparación completada' : 'Preparation complete', 100);
+  if (p.stage === 'done') return label(lang === 'es' ? 'Preparación completada' : (lang === 'pt' ? 'Preparação concluída' : 'Preparation complete'), 100);
   if (!['compiling', 'pipelines', 'translating', 'making'].includes(p.stage)) return;
   if (!p.total) return label(t('prep.start'));
   const fraction = Math.min(1, p.done / p.total);
