@@ -276,8 +276,77 @@ STRINGS.pt = {
   'size.note':'O tamanho é estimado com base nos arquivos encontrados.', 'size.scan':'Verificar tamanho', 'size.title':'Tamanho', 'st.backupdir':'Pasta de backup', 'st.cachenote':'Os caches de shaders não são removidos.', 'st.caches':'Caches', 'st.default':'Padrão', 'st.measure':'Medir', 'st.note':'Gerencie o espaço usado pelo jogo e pelo launcher.', 'st.saves':'Salvamentos', 'st.savesnote':'Os arquivos de salvamento permanecem no seu computador.', 'st.settings':'Configurações', 'st.title':'Armazenamento',
 };
 
+
+// Complemento integral da localização PT-BR: diálogos, F10, salvamentos,
+// análise, desempenho, preparação, armazenamento e recursos auxiliares.
+Object.assign(STRINGS.pt, {
+  'profile.label':'Perfil', 'profile.apply':'Aplicar', 'profile.save':'Salvar configuração atual…', 'profile.ok':'Salvar', 'profile.delete':'Excluir',
+  'prof.quality':'Qualidade', 'prof.performance':'Desempenho', 'prof.rt-pretty':'Ray tracing aprimorado', 'profile.ask':'Nome do perfil (salva imagem, FSR, geração de quadros, filtragem, texturas, ray tracing, qualidade de imagem e HDR):', 'profile.applied':'Perfil aplicado', 'profile.builtin':'Os perfis originais do launcher não podem ser excluídos.', 'rollback':'↩ Jogar com a versão anterior: ',
+  'prep.compiling':'Compilando pipelines (etapa mais demorada): ', 'prep.cancel':'Cancelar', 'prep.skip':'Jogar sem aguardar', 'prep.cancelled':'Preparação interrompida. O que já foi feito será mantido e continuará na próxima vez.', 'prep.anyway':'Você pode jogar sem preparar; haverá mais travamentos durante a compilação.',
+  'defaults.given':'Nova configuração padrão: imagem Series S + FSR (ou sua imagem personalizada com FSR) e geração de quadros 2X. Você pode alterar quando quiser.',
+  'pre.fsr':'Os arquivos do AMD FSR estão ausentes. Sem eles, não há FSR nem geração de quadros. Deseja baixá-los agora do site do projeto? O SHA-256 será verificado. Se cancelar, o jogo será iniciado sem FSR.',
+  'pre.fgpic':'A geração de quadros está configurada em 2X, mas a imagem escolhida não usa FSR e o recurso não será ativado. Deseja mudar para Series S + FSR? Se cancelar, o jogo será iniciado com sua imagem e sem geração de quadros.',
+  'pre.d3d12':'Seu Windows 10 não oferece Shader Model 6.6 e o jogo não consegue renderizar. Deseja baixar o D3D12Core.dll 1.614 da Microsoft (NuGet) para a pasta desta versão? Os arquivos do Windows não serão alterados.',
+  'pre.d3d12.no':'Sem esse arquivo, provavelmente o jogo não funcionará. Deseja continuar mesmo assim?', 'pre.rtretry':'Não foi possível baixar os componentes necessários para o jogo. Sem eles, não é possível jogar. Tentar novamente? ', 'pre.rtblock':'JOGAR bloqueado: faltam componentes do jogo. Verifique sua conexão e clique em JOGAR novamente.',
+  'pre.fetching':'Baixando e verificando…', 'pre.fetched':'Instalado e verificado', 'pre.fetchfail':'Não foi possível instalar. Deseja iniciar sem esse componente? ', 'pre.rtfail':'Não foi possível baixar as DLLs da AMD/Microsoft. Verifique sua conexão: ', 'pre.vcruntime':'O Microsoft Visual C++ 2015–2022 x64 não está instalado. Instale-o pelo site da Microsoft e tente novamente. Continuar mesmo assim?',
+  'pre.cpu':'Esta versão foi compilada para AMD Zen 2 ou mais recente, mas seu processador não possui algumas instruções necessárias e o jogo pode fechar. Se houver um ZIP genérico disponível, remova esta versão e instale-o. Continuar mesmo assim?', 'pre.cpu3':'Esta versão foi compilada para x86-64-v3 (AVX2, BMI2 e FMA: Ryzen e Intel a partir da geração Haswell), mas seu processador não possui algumas dessas instruções. O jogo provavelmente fechará ao iniciar. Continuar mesmo assim?',
+  'saves.title':'Salvamentos', 'saves.over':'Começar do zero', 'saves.now':'Salvamento atual do jogo', 'saves.copies':'Cópias salvas', 'saves.keep':'Guardar uma cópia', 'saves.note':'Feche o jogo antes de fazer alterações. Antes de cada alteração, uma cópia automática de tudo será criada (as 10 mais recentes são mantidas); suas cópias nomeadas nunca são excluídas automaticamente.',
+  'saves.slot':'Salvamento ', 'saves.none':'Não há salvamentos.', 'saves.nocopies':'Ainda não há cópias.', 'saves.use':'Usar este salvamento', 'saves.delete':'Excluir', 'saves.name':'Meu jogo', 'saves.slots':' salvamento(s)', 'saves.auto':'Automático', 'saves.done':'Concluído',
+  'saves.askOver':'Deseja começar a história do zero? Os salvamentos e o perfil do jogador serão removidos do jogo (as configurações permanecem). Uma cópia será criada antes.', 'saves.importedName':'Importado: ', 'saves.importDir':'Importar pasta…', 'saves.importZip':'Importar arquivo .zip…', 'saves.play':'Jogar com este', 'saves.imported':'Salvamento importado para suas cópias.',
+  'saves.importNote':'Traga salvamentos de outro PC ou de um amigo: escolha a pasta de salvamentos (ou uma pasta que contenha diretórios SARC0001~…) ou um arquivo .zip. O conteúdo será guardado como outra cópia; suas configurações serão mantidas e o salvamento atual não será alterado até você escolher “Usar este salvamento” ou “Jogar com este”.',
+  'saves.askImportPlay':'Salvamento importado. Deseja jogar com ele agora? Ele substituirá o salvamento atual, que será copiado antes.', 'saves.askPlay':'Deseja jogar com esta cópia? Ela substituirá o salvamento atual (que será copiado antes) e iniciará o jogo.', 'saves.askSlot':'Excluir este salvamento? Uma cópia automática será criada antes.', 'saves.askUse':'Usar esta cópia? Ela substituirá o salvamento atual, que será copiado antes.', 'saves.askCopy':'Excluir esta cópia permanentemente? Esta ação não pode ser desfeita.',
+  'prep.start':'Preparando os shaders e pipelines deste modo (somente na primeira vez)…', 'prep.shaders':'Preparando shaders: ', 'prep.pipelines':'Preparando pipelines: ', 'prep.translating':'Traduzindo shaders · ', 'prep.making':'Preparando os pipelines desta versão (os que o jogo já criou): ', 'prep.of':' de ', 'prep.eta':' · aproximadamente ', 'prep.done':'Preparação concluída. Iniciando…', 'prep.fail':'Falha na preparação: ',
+  'pc.title':'Analisar meu PC', 'pc.analyse':'Analisar', 'pc.note':'Informações obtidas com ferramentas do próprio Windows (DXGI, D3D12 e Registro). Nada é enviado para fora do seu PC.', 'pc.hw':'Seu PC', 'pc.rec':'Recomendado para seu PC', 'pc.check':'Verificação do sistema', 'pc.none':'Clique em Analisar.', 'pc.apply':'Aplicar', 'pc.analysing':'Analisando…', 'pc.applied':'Recomendação aplicada (o ray tracing permanece como estava).',
+  'f.cpu':'Processador', 'f.gpu':'Placa de vídeo', 'f.driver':'Driver', 'f.ram':'Memória RAM', 'f.screen':'Tela', 'f.rebar':'Resizable BAR / SAM', 'f.hags':'Agendamento de GPU acelerado por hardware', 'f.gamemode':'Modo de Jogo do Windows', 'f.disk':'Espaço livre (versões e caches)', 'f.win':'Windows',
+  'item.picture':'Imagem', 'item.fsr':'Qualidade do AMD FSR', 'item.framegen':'Geração de quadros', 'item.rt':'Ray tracing', 'item.room':'Espaço para texturas', 'rt.off':'Desativado',
+  'why.picture.s':'Series S + FSR apresentou o melhor resultado no PC de teste (6 núcleos): o processador é o limite, e a cena da Series S exige menos dele.', 'why.picture.x':'Seu processador tem {cores} núcleos e sua placa possui {vram} GB de VRAM, mais que o PC de teste. Você pode experimentar a cena Series X (1080p + FSR para 1440p). Se o desempenho piorar, volte para Series S + FSR.',
+  'why.fsr.quality':'Com {vram} GB de VRAM, o modo Qualidade oferece uma imagem melhor com pouco custo: o limite está no processador.', 'why.fsr.balanced':'Com {vram} GB de VRAM, o modo Equilibrado deixa mais memória disponível para as texturas.', 'why.fg.on':'A geração de quadros 2X dobra os quadros exibidos. Foi medida no PC de teste e é a opção recomendada.', 'why.fg.cpu':'Com {cores} núcleos, o processador é o limite. A geração de quadros 2X ajuda bastante a deixar o movimento mais fluido.', 'why.fg.vram':'Com {vram} GB de VRAM, a geração de quadros consumiria memória necessária às texturas. É melhor deixá-la desativada.',
+  'why.rt.optional':'Opcional: com {vram} GB, você pode ativar o recurso em Configurações para melhorar a iluminação e os reflexos, com custo aproximado de 5 FPS.', 'why.rt.tight':'Com {vram} GB, a memória fica apertada. Experimente somente se houver desempenho sobrando.', 'why.rt.no':'Com menos de 8 GB de VRAM, o ray tracing não cabe junto com as texturas. Deixe-o desativado.', 'why.room.full':'80% da VRAM para texturas, conforme medido com 16 GB.', 'why.room.low':'Com {vram} GB, mais VRAM fica livre para o restante, reduzindo travamentos e fechamentos.',
+  'note.cpu.limit':'Seu processador tem {cores} núcleos: o jogo ficará limitado pela CPU (menos FPS reais). Feche outros programas enquanto joga.', 'note.ram.low':'Você tem {ram} GB de RAM. Abaixo de 16 GB podem ocorrer travamentos e fechamentos. Feche o navegador e outros programas.', 'note.vram.unknown':'Não foi possível identificar sua VRAM. A recomendação será conservadora.',
+  'chk2.driver':'Driver da placa de vídeo', 'chk2.rebar':'Resizable BAR / SAM', 'chk2.hags':'Agendamento de GPU acelerado por hardware', 'chk2.gamemode':'Modo de Jogo do Windows', 'chk2.disk':'Espaço em disco (30 GB ou mais)', 'chk2.tables':'Tabelas BCPack',
+  'fix.driver':'Seu driver é anterior a 2025. Instale a versão mais recente pelo AMD Software: Adrenalin Edition.', 'fix.rebar':'O recurso parece estar desativado (ou o Windows não informa o estado). Ative na BIOS: “Above 4G Decoding” e “Re-Size BAR Support” (na AMD: Smart Access Memory).', 'fix.hags':'Ative em Configurações → Sistema → Tela → Elementos gráficos → Alterar configurações gráficas padrão e reinicie o PC.', 'fix.gamemode':'Ative em Configurações → Jogos → Modo de Jogo.', 'fix.disk':'Libere espaço em disco. As versões e o cache de shaders precisam de espaço.', 'fix.tables':'O arquivo bcpack-tables.bin está ausente. Em Configurações, clique em Localizar ou Escolher. Esse arquivo não acompanha o projeto.',
+  'perf.title':'Desempenho', 'perf.view':'Ver relatório', 'perf.copy':'Copiar', 'perf.issue':'Abrir relato no site do projeto', 'perf.compare':'Comparar instalações', 'perf.note':'Medições obtidas do registro do próprio jogo ao fechar: FPS reais (mediana de janelas de 5 segundos). Cenas leves têm poucos elementos desenhados por quadro (cutscenes e planos próximos). O relatório não contém nome, caminhos ou identificadores e não é enviado automaticamente.', 'perf.none':'Ainda não há sessões medidas. Inicie o jogo pelo launcher; quando ele for fechado, os dados aparecerão aqui.', 'perf.last':'Última sessão', 'copied':'Copiado', 'perf.noSession':'Ainda não há sessões. Jogue alguns minutos com esta versão para que o relatório registre os números.', 'perf.issueNote':'O site do projeto será aberto com o relato preenchido. Revise e envie você mesmo, se desejar.',
+  'col.version':'Versão', 'col.mode':'Modo', 'col.sessions':'Sessões', 'col.light':'Cenas leves', 'col.world':'Mundo aberto', 'col.all':'Todas', 'col.long':'>100 ms', 'col.errors':'Erros',
+  'fps.title':'Resumo da sessão', 'fps.light':'FPS reais em cenas leves (cutscenes)', 'fps.world':'FPS reais no mundo aberto', 'fps.all':'FPS reais (todas as sessões)', 'fps.long':'Quadros acima de 100 ms', 'fps.errors':'Erros no registro', 'fps.minutes':'Minutos medidos', 'fps.nodata':'Não foram encontradas medições no registro (a sessão foi muito curta?).',
+  'clean.title':'Liberar espaço', 'clean.note':'Somente arquivos criados pelo launcher: versões não selecionadas, downloads incompletos e registros com mais de 30 dias. Os caches de shaders nunca são removidos.', 'clean.scan':'Verificar', 'clean.delete':'Excluir itens selecionados', 'clean.ask':'Excluir os itens selecionados? Esta ação não pode ser desfeita.', 'clean.freed':'Espaço liberado: ', 'clean.empty':'Não há nada para liberar.', 'kind.version':'Versão não selecionada', 'kind.partial':'Download incompleto', 'kind.logs':'Registros com mais de 30 dias',
+  'safe.ask':'A última sessão terminou com uma falha. Deseja iniciar em modo de segurança desta vez? Sem geração de quadros nem Anti-Lag, FSR 3.1 no modo Desempenho, ray tracing no mínimo e texturas um nível abaixo. Isso vale somente para esta inicialização; suas configurações não serão alteradas. “Não” inicia normalmente.',
+  'lvl.low':'Baixo', 'lvl.medium':'Médio', 'lvl.high':'Alto', 'lvl.recommended':'Recomendado para seu PC', 'lvl.note':'Ponto de partida baseado na memória do PC e da placa de vídeo, não em uma medição. Altera somente os itens indicados quando você aplica; o restante permanece igual.', 'lvl.ask':'Aplicar o nível {level}? Alterações: {changes}. Se a imagem mudar, será necessário preparar os pipelines novamente.', 'lvl.shadows':'Sombras locais aprimoradas (RX 9000)', 'lvl.shadowsnote':'Reduz sombras quadriculadas em ambientes internos; as sombras das luminárias terão menos detalhes. Aplicado somente nos níveis Médio ou Alto.',
+  's.autoupd':'Atualizar o launcher automaticamente', 's.autoupdnote':'Ao abrir e periodicamente, verifica se há uma nova versão no site do projeto. Instala somente versões estáveis com SHA-256 válido. Se a atualização falhar, tenta restaurar a versão anterior. Desativado, apenas avisa.', 'autoupd.now':'Há uma nova versão do launcher ({v}). Atualizando…', 'autoupd.fail':'Não foi possível atualizar o launcher automaticamente: ',
+  'rep.title':'Relatar um problema', 'rep.kind':'Tipo de problema', 'rep.k.crash':'Travamento (o jogo fecha)', 'rep.k.bug':'Outro problema', 'rep.k.perf':'Desempenho', 'rep.note':'O que aconteceu (opcional)', 'rep.crashbtn':'Relatar travamento', 'rep.problem':'Relatar este problema', 'rep.step1':'Etapa 1: criar o relatório', 'rep.step2':'Etapa 2: abrir o relato', 'rep.help':'Anexe o ZIP ao relato. É necessária uma conta gratuita no site do projeto. Nada é enviado automaticamente: o relatório fica em Documentos e o relato abre no navegador para você revisar e enviar. Nomes de usuário, e-mails e chaves são removidos; arquivos do jogo e salvamentos não são incluídos.', 'rep.issue':'Abrir relato no site do projeto', 'rep.folder':'Abrir pasta do relatório', 'rep.copy':'Copiar caminho', 'rep.last':'Último fechamento do mecanismo: {reason}.', 'rep.nolog':'O mecanismo não gerou crashes.log; serão usados os dados disponíveis.', 'rep.dump':'Incluir despejo de memória do travamento (pode ocupar alguns MB; sem dados pessoais)', 'rep.dump.none':'Não há despejo de memória salvo.', 'rep.dump.size':'Despejo salvo: {mb} MB (máximo de {limit} MB). Se o ZIP ultrapassar aproximadamente {warn} MB, o site do projeto poderá recusá-lo. Crie o relatório novamente sem marcar essa opção.', 'rep.made':'Criado: {name} ({size})', 'rep.dump.included':'despejo incluído', 'rep.dump.missing':'não havia despejo', 'rep.dump.too_big':'despejo muito grande; não foi incluído', 'rep.dump.personal':'o despejo contém dados pessoais; não foi incluído', 'rep.big':'O arquivo tem {mb} MB. Se o site do projeto recusá-lo (limite de aproximadamente {warn} MB), crie novamente sem o despejo.', 'rep.offer':'Relatório criado. Deseja abrir o relato no site do projeto agora? Anexe o ZIP; é necessária uma conta gratuita.', 'rep.opened':'O site do projeto foi aberto. Revise o texto e envie você mesmo, se desejar.', 'rep.nozip':'Ainda não há relatório. Clique na etapa 1.', 'rep.copied':'Caminho copiado.',
+  'report.zip':'Criar relatório (ZIP)', 'report.making':'Criando relatório…', 'report.done':'Relatório criado: {path}', 'report.ask':'Criar um ZIP com os registros das últimas sessões, as configurações do launcher e do jogo e informações do PC (placa de vídeo, driver, memória, processador e Windows)? Nomes de usuário, e-mails e chaves são removidos; arquivos do jogo e salvamentos não são incluídos. O arquivo não é enviado automaticamente: fica em Documentos e você decide com quem compartilhá-lo.', 'inst.fail':'Falha na instalação: ',
+  'hdr.auto':'Automático (conforme o Windows)', 'hdr.on':'Sempre ativado', 'hdr.off':'Desativado (SDR)', 'hdr.windowsOff':'O HDR está desativado no Windows; o jogo será executado em SDR. Ative em Configurações → Sistema → Tela.', 'fg.needsUpscaler':'A geração de quadros exige um upscaler. Esta opção de imagem o desativa. Escolha AMD FSR ou XeSS em “Mais opções do menu do jogo”.',
+  'f10.title':'Mais opções do menu do jogo (F10)', 'f10.count':'{n} selecionadas', 'f10.reset':'Restaurar opções do menu do jogo', 'f10.note':'As opções mantidas “como no menu do jogo” não serão alteradas. O que você escolher aqui será aplicado a cada inicialização; o F10 dentro do jogo ainda pode alterar as opções durante a sessão.',
+  'f10.g.picture':'Tela', 'f10.g.upscaling':'Upscaling', 'f10.g.latency':'Latência', 'f10.g.performance':'Desempenho', 'f10.g.detail':'Texturas e detalhes', 'f10.g.rt':'Ray tracing', 'f10.g.effects':'Efeitos de imagem', 'f10.g.game':'Jogo', 'f10.g.other':'Outros', 'f10.g.controller':'Controle DualSense',
+  'f10.k.resolution':'Resolução', 'f10.k.display_mode':'Modo de exibição', 'f10.k.vsync':'Sincronização vertical (V-Sync)', 'f10.k.frame_rate':'Limite de FPS', 'f10.k.exposure':'Exposição (EV)', 'f10.k.gamma':'Gama (15 = padrão do jogo)', 'f10.k.upscaler':'Upscaler', 'f10.k.upscaler_mode':'Modo do upscaler', 'f10.k.upscaler_sharpening':'Nitidez do upscaler', 'f10.k.fsr_version':'Versão do AMD FSR', 'f10.k.antilag2':'AMD Anti-Lag 2', 'f10.k.antilag2_max_fps':'Limite de FPS do Anti-Lag 2', 'f10.k.fps_mode':'Modo de FPS', 'f10.k.crowd_density':'Densidade de pessoas', 'f10.k.traffic_density':'Densidade do trânsito', 'f10.k.draw_scale':'Distância de renderização', 'f10.k.texture_detail':'Detalhe das texturas', 'f10.k.anisotropy':'Filtragem anisotrópica', 'f10.k.lod_scale':'Distância de detalhes dos objetos', 'f10.k.ray_tracing':'Nível de ray tracing', 'f10.k.rt_directional_shadows':'Sombras direcionais com RT', 'f10.k.rt_local_shadows':'Sombras locais com RT', 'f10.k.motion_blur':'Desfoque de movimento', 'f10.k.depth_of_field':'Profundidade de campo', 'f10.k.vignette':'Vinheta', 'f10.k.aim_vignette':'Vinheta ao mirar ou em alta velocidade', 'f10.k.dark_edges':'Bordas escuras', 'f10.k.heat_haze':'Distorção de calor', 'f10.k.first_person':'Primeira pessoa', 'f10.k.first_person_fov':'Campo de visão em primeira pessoa', 'f10.k.weather_fix':'Correção do clima dinâmico', 'f10.k.language':'Idioma do menu F10', 'f10.k.discord_presence':'Presença no Discord', 'f10.k.panel_scale':'Tamanho do painel F9', 'f10.k.ds_triggers':'Gatilhos adaptáveis', 'f10.k.ds_haptics':'Resposta tátil', 'f10.k.ds_lightbar':'Barra de luz', 'f10.k.ds_strength_left':'Intensidade do gatilho esquerdo', 'f10.k.ds_strength_right':'Intensidade do gatilho direito',
+  'f10.n.resolution':'Tem prioridade sobre “Imagem”. Ao alterá-la, os pipelines serão preparados novamente.', 'f10.n.upscaler_mode':'Substitui a opção “Qualidade de imagem”.', 'f10.n.antilag2':'Nos testes (V1.4), houve alguma perda de FPS.', 'f10.n.fps_mode':'Ativado: 60% de pessoas e veículos e efeitos mais leves. Máximo: aproximadamente 40%.', 'f10.n.dark_edges':'Experimental: se aparecerem quadrados, desative novamente.', 'f10.n.first_person':'A tecla F7 também alterna esta opção. Somente no jogo 1.0.2.1.',
+  'f10.v.off':'Desativado', 'f10.v.on':'Ativado', 'f10.v.borderless':'Sem bordas (tela cheia)', 'f10.v.windowed':'Em janela', 'f10.v.unlimited':'Ilimitado', 'f10.v.fsr':'AMD FSR', 'f10.v.xess':'Intel XeSS', 'f10.v.upscaler.off':'Upscaler do jogo (TAAU)', 'f10.v.native':'Nativo', 'f10.v.ultra quality':'Qualidade ultra', 'f10.v.quality':'Qualidade', 'f10.v.balanced':'Equilibrado', 'f10.v.performance':'Desempenho', 'f10.v.ultra performance':'Desempenho ultra', 'f10.v.rcas':'AMD RCAS', 'f10.v.cas':'AMD CAS', 'f10.v.boost':'Ativado + Boost', 'f10.v.max':'Máximo', 'f10.v.full':'Completo', 'f10.v.lite':'Leve', 'f10.v.1 level down':'1 nível abaixo', 'f10.v.2 levels down':'2 níveis abaixo', 'f10.v.low':'Baixo', 'f10.v.medium':'Médio', 'f10.v.high':'Alto', 'f10.v.ultra':'Ultra', 'f10.v.auto':'Automático', 'f10.v.strong':'Forte', 'f10.v.weak':'Fraco', 'f10.v.blue':'Azul', 'f10.v.red':'Vermelho', 'f10.v.amber':'Âmbar', 'f10.v.magenta':'Magenta', 'f10.v.white':'Branco', 'f10.v.en':'Inglês', 'f10.v.es':'Espanhol', 'f10.v.pt':'Português (Brasil)',
+  'st.settings':'Arquivo de configurações (menu F1)', 'st.backupdir':'Pasta de backup', 'st.default':'Padrão', 'st.open':'Abrir pasta', 'st.delete':'Excluir', 'st.backup':'Fazer backup agora', 'st.restore':'Restaurar backup…', 'st.openbackups':'Abrir backups', 'st.measuring':'medindo…', 'st.missing':'ainda não existe', 'st.files':'{n} arquivos', 'st.modified':'última modificação: {when}', 'st.askDelete':'Excluir “{what}” ({size})?\n\nO jogo deve estar fechado. Seus salvamentos e configurações não serão alterados. Na próxima inicialização, os shaders serão preparados novamente e isso levará mais tempo (somente uma vez).', 'st.deleted':'Cache excluído: {size} liberados. Os shaders serão preparados novamente na próxima inicialização.', 'st.backedup':'Backup salvo: {path}', 'st.askRestore':'Restaurar os salvamentos de “{file}”?\n\nO jogo deve estar fechado. Os salvamentos atuais serão copiados primeiro para a pasta de backup e depois movidos para outro local.', 'st.restored':'Salvamentos restaurados. Backup dos anteriores: {path}', 'st.restoredNone':'Salvamentos restaurados.', 'st.pickzip':'Escolha um backup de salvamentos (.zip)',
+  'wm.title':'Mods da comunidade', 'wm.intro':'O catálogo da comunidade não está mais disponível.', 'wm.warn':'São programas de terceiros, não do projeto. Verifique o código antes de usá-los. Não foram testados no VIctory-AMD, salvo indicação em contrário.', 'wm.refresh':'Atualizar lista', 'wm.site':'Abrir site', 'wm.download':'Baixar', 'wm.update':'Atualizar', 'wm.open':'Abrir pasta', 'wm.remove':'Remover', 'wm.source':'Código-fonte', 'wm.installed':'Baixado: {tag}', 'wm.works':'Compatível com: {list}', 'wm.offline':'sem conexão: cópia salva', 'wm.updated':'atualizado {when}', 'wm.empty':'Não há mods na lista.', 'wm.done':'{name} baixado.',
+  'bg.translating':'Shaders de {tag} em segundo plano: {done} de {total}', 'bg.making':'Pipelines de {tag} em segundo plano: {done} de {total}', 'bg.done':'Os pipelines da nova versão estão preparados.',
+  'nav.web':'Site do projeto', 'nav.donate':'Apoiar o projeto', 'f1.own':'Personalizado', 'loading':'Carregando…', 'm.pass':'Senha', 'm.user':'Usuário', 'open.game':'Abrir pasta do jogo', 'open.logs':'Abrir registros', 'open.versions':'Abrir pasta das versões', 'pad.a':'Botão A', 'pad.adef':'Padrão A', 'pad.b':'Botão B', 'pad.bdef':'Padrão B', 'pad.x':'Botão X', 'pad.xdef':'Padrão X', 'pad.y':'Botão Y', 'pad.ydef':'Padrão Y', 'reset':'Recomendado', 'sens.05':'0,5×', 'sens.1':'1×', 'sens.15':'1,5×', 'sens.2':'2×', 'sens.3':'3×', 'button':'Botão', 'yes':'Sim', 'no':'Não', 'unknown':'Desconhecido', 'close':'Fechar', 'ok':'OK', 'on':'Ativado', 'off':'Desativado', 'warn':'Aviso', 'err':'Erro', 'fail.title':'Falha ao iniciar', 'fail.help':'Consulte o registro para obter mais informações.', 'fail.error':'Erro', 'fail.internal':'Erro interno', 'fail.memory':'Memória insuficiente', 'fail.cpu':'Processador incompatível', 'fail.dll':'DLL ausente', 'fail.olddll':'DLL do sistema desatualizada', 'fail.crash':'Falha durante a preparação', 'fail.code':'Código de saída', 'fail.other':'Outro erro', 'fail.nothing':'Nenhuma alteração foi feita', 'fail.src.console':'Console', 'fail.src.log':'Arquivo de registro', 'fail.src.script':'Script',
+});
+
+
+Object.assign(STRINGS.pt, {
+  'cache.title':'Preparação e cache', 'cache.shaders':'Shaders', 'cache.pipes':'Pipelines', 'cache.rt':'Ray tracing', 'cache.lib':'Bibliotecas', 'cache.kept':'Mantido', 'cache.new':'Novo', 'cache.last':'Última preparação', 'cache.first':'Primeira preparação', 'cache.ingame':'Preparado pelo jogo', 'cache.ingame.first':'Preparação inicial do jogo', 'cache.nopipes':'Nenhum pipeline preparado',
+  'ch.beta':'Beta', 'ch.candidate':'Candidato', 'ch.test':'Teste', 'beta':'BETA', 'gpu.warn':'Aviso sobre a placa de vídeo', 'install.saved':'Pasta de instalação salva.', 'f1.own.switches':'Opções personalizadas do menu F1', 'own.note':'Configurações personalizadas desta instalação.',
+  'last.all':'Todas as sessões', 'last.before':'Sessão anterior', 'last.better':'Melhor', 'last.breakdown':'Detalhamento', 'last.compare':'Comparação', 'last.differs':'Configurações diferentes', 'last.errors':'Erros', 'last.length':'Duração', 'last.light':'Cenas leves', 'last.live':'Ao vivo', 'last.loading':'Carregando resumo…', 'last.long':'Quadros lentos', 'last.low':'Menor resultado', 'last.min':'Mínimo', 'last.none':'Nenhuma sessão encontrada', 'last.noprev':'Não há sessão anterior para comparar', 'last.real':'FPS reais', 'last.same':'Configurações iguais', 'last.setup':'Configuração', 'last.share':'Compartilhar relatório', 'last.warnings':'Avisos', 'last.when':'Quando', 'last.world':'Mundo aberto', 'last.worse':'Pior',
+  'mem.card':'Placa: {mb} MB de VRAM. Se ajustar manualmente, recomendado: {pct}%.', 'mem.cardunknown':'Não foi possível ler a VRAM da placa. Recomendado: {pct}%.', 'mem.range':'Valor fora do intervalo: {min}–{max} MB, ou 0 para automático.', 'mem.tier.high':'Alto', 'mem.tier.info':'Informações', 'mem.tier.low':'Baixo', 'mem.tier.mid':'Médio', 'mem.tier.noplan':'Sem recomendação', 'mem.tier.off':'Desativado', 'mem.tier.unknown':'Desconhecido',
+  'm.added':'Adicionado', 'mobile.badLogin':'Usuário ou senha incorretos.', 'mobile.noLogin':'Informe o usuário e a senha.', 'mobile.notRunning':'O serviço de transmissão não está em execução.',
+  'mods.done':'Mod instalado.', 'mods.local':'Mod local', 'mods.needinstall':'Instale uma versão do jogo primeiro.', 'mods.none':'Nenhum mod disponível.', 'mods.offnow':'Mod desativado.', 'mods.on':'Ativado', 'mods.ready':'Pronto para instalar.', 'mods.state':'Estado do mod', 'mods.working':'Instalando mod…',
+  'note.ram.16':'Com 16 GB de RAM, feche outros programas para evitar falta de memória.', 'note.ram.32':'Com 32 GB de RAM, há mais espaço para o jogo e os dados de streaming.', 'note.try.x':'Você pode experimentar o modo de imagem Series X; se o desempenho cair, volte para Series S + FSR.',
+  'pp.title':'Verificação antes de jogar', 'pp.allok':'Tudo certo. Você pode iniciar o jogo.', 'pp.unknown':'Não foi possível verificar este item.', 'pp.appdata0':'Pasta de dados do usuário', 'pp.appdata0.warn':'Não foi possível acessar a pasta de dados do usuário.', 'pp.appdata0.warn':'Não foi possível acessar a pasta de dados do usuário.', 'pp.commit':'Arquivos do projeto', 'pp.commit.warn':'Há arquivos do projeto ausentes ou alterados.', 'pp.disk':'Espaço em disco', 'pp.disk.warn':'Espaço livre insuficiente em disco.', 'pp.dlls':'Bibliotecas necessárias', 'pp.dlls.ask':'Deseja instalar os componentes necessários?', 'pp.dlls.warn':'Faltam bibliotecas necessárias para executar o jogo.', 'pp.driver':'Driver da placa de vídeo', 'pp.driver.warn':'O driver da placa de vídeo pode estar desatualizado.', 'pp.firststart':'Primeira inicialização', 'pp.firststart.info':'A primeira inicialização pode demorar enquanto os componentes são preparados.', 'pp.folder':'Pasta do jogo', 'pp.folder.warn':'A pasta do jogo não foi encontrada ou não é válida.', 'pp.gpu':'Placa de vídeo', 'pp.gpu.ask':'Deseja continuar com esta placa de vídeo?', 'pp.gpu.warn':'A placa de vídeo pode não ser compatível.', 'pp.prepared':'Preparação', 'pp.prepared.info':'Os componentes necessários estão preparados.', 'pp.ram':'Memória RAM', 'pp.ram.warn':'A memória RAM disponível pode ser insuficiente.', 'pp.running':'Preparação em andamento', 'pp.running.block':'Aguarde ou cancele a preparação antes de iniciar o jogo.', 'pp.ttpf':'Tabelas de textura', 'pp.ttpf.warn':'As tabelas de textura BCPack não foram encontradas.',
+  'pwsh.busy':'O PowerShell está ocupado. Aguarde e tente novamente.', 'pwsh.error':'Falha ao iniciar o PowerShell: ', 'pwsh.ready':'PowerShell 7 está pronto.', 'pwsh.retry':'Tentar novamente',
+  'q.native22':'Qualidade (FSR Qualidade, escala 1/1,5)', 'reset.ask':'Restaurar todas as configurações recomendadas?', 'settings.version':'Versão do launcher', 'web.moved':'O endereço do site do projeto foi atualizado.',
+  'size.title':'Tamanho do armazenamento', 'size.note':'Os tamanhos são estimativas com base nos arquivos encontrados.', 'size.scan':'Verificar tamanho', 'size.copies':'Cópias', 'size.engine':'Cache do mecanismo', 'size.files':'Arquivos', 'size.images':'Imagens', 'size.list':'Itens selecionáveis', 'size.logs':'Registros', 'size.measuring':'Medindo…', 'size.never':'Nunca excluir', 'size.pipelines':'Pipelines', 'size.saves':'Salvamentos', 'size.shaders':'Shaders', 'size.shared':'Compartilhado', 'size.total':'Total', 'size.versions':'Versões',
+  'st.askpurge':'Excluir os arquivos selecionados? Esta ação não pode ser desfeita.', 'st.c.engine':'Cache do mecanismo', 'st.c.old':'Cache antigo', 'st.c.preload':'Cache de pré-carregamento', 'st.driver':'Driver', 'st.move':'Mover', 'st.moved':'Movido', 'st.purge':'Limpar', 'st.purged':'Cache limpo', 'st.usual':'Local padrão',
+  'tables.copied':'Tabelas BCPack encontradas e copiadas para: ', 'tables.invalid':'O arquivo não é uma tabela BCPack válida (tamanho ou conteúdo). Escolha seu arquivo bcpack-tables.bin.', 'tables.missing':'Suas tabelas BCPack não foram encontradas. Elas não acompanham o projeto; você precisa do seu próprio arquivo bcpack-tables.bin.', 'tables.ok':'Tabelas BCPack válidas.',
+  'tier.8':'8 GB', 'tier.12':'12 GB', 'tier.16':'16 GB', 'tier.low':'Baixo', 'v2.20':'Versão 2.20', 'kind.marks':'Marcas de preparação', 'engUpd.btn':'Atualizar mecanismo', 'engUpd.keep':'Manter versão atual', 'engUpd.launcher':'Atualizar launcher', 'engUpd.reprep':'Preparar novamente', 'menuUpd.btn':'Atualizar menu', 'menuUpd.done':'Menu atualizado.',
+  '1080p-fsr':'1440p (cena em 1080p) + AMD FSR (+FG)', '1080p-to-1440p':'1440p (cena em 1080p)', 'native-1440p':'1440p nativo', 'series-s':'Series S sem FSR', 'series-s-fsr':'Series S + AMD FSR', 'series-x':'Series X (padrão do jogo)',
+});
+
 let lang = (() => { try { return localStorage.getItem('lang') || 'pt'; } catch { return 'pt'; } })();
-const t = (k) => STRINGS[lang][k] ?? STRINGS.es[k] ?? k;
+const t = (k) => STRINGS[lang][k] ?? STRINGS.en[k] ?? STRINGS.es[k] ?? k;
 
 // Safe start after a crash (V2.4 on).
 Object.assign(STRINGS.es, {
@@ -447,7 +516,58 @@ const ERRORS_ES = [
   ["the download does not match the project web's SHA-256: nothing was changed", 'la descarga no coincide con el SHA-256 de la web del proyecto: no se cambió nada'],
   ['unexpected download', 'la descarga no es la esperada: no se cambió nada'],
 ];
-const errText = (e) => (lang === 'es' ? ERRORS_ES.reduce((s, [en, es]) => s.replace(en, es), String(e)) : String(e));
+const ERRORS_PT = [
+  ['no saved game of this game was found there (folders named SARC0001~... and so on)', 'Não foi encontrado um salvamento deste jogo (pastas chamadas SARC0001~… e semelhantes).'],
+  ['that is too big to be a saved game of this game: nothing was imported', 'Esse arquivo é grande demais para ser um salvamento deste jogo. Nada foi importado.'],
+  ['the zip holds a name that leaves its folder: nothing was imported', 'O ZIP contém um caminho que sai da própria pasta. Nada foi importado.'],
+  ['the zip holds a link: nothing was imported', 'O ZIP contém um link simbólico. Nada foi importado.'],
+  ['the saved game holds a link: nothing was imported', 'O salvamento contém um link simbólico. Nada foi importado.'],
+  ['the zip is damaged: nothing was imported', 'O ZIP está danificado. Nada foi importado.'],
+  ['not a zip file the launcher can read', 'Este não é um arquivo ZIP que o launcher consiga ler.'],
+  ["choose a folder outside the launcher's copies", 'Escolha uma pasta que não esteja dentro das cópias do launcher.'],
+  ['choose a folder or a .zip file', 'Escolha uma pasta ou um arquivo .zip.'],
+  ['that file or folder is not there', 'Esse arquivo ou essa pasta não existe.'],
+  ['the import failed, nothing was changed', 'Falha na importação. Nada foi alterado.'],
+  ['a DLL is missing: install Microsoft Visual C++ 2015-2022 x64 and try again', 'Está faltando uma DLL. Instale o Microsoft Visual C++ 2015–2022 x64 e tente novamente.'],
+  ['a system DLL is too old: update Windows and the graphics driver', 'Uma DLL do sistema está desatualizada. Atualize o Windows e o driver da placa de vídeo.'],
+  ['this processor does not have an instruction this version uses: choose a build for your processor', 'Este processador não possui uma instrução exigida por esta versão. Escolha uma compilação compatível com seu processador.'],
+  ['the preparation crashed (often the graphics driver): update the driver and try again', 'A preparação foi encerrada inesperadamente (muitas vezes por causa do driver de vídeo). Atualize o driver e tente novamente.'],
+  ['Windows ran out of memory: close other programs or enlarge the page file', 'O Windows ficou sem memória. Feche outros programas ou aumente o tamanho do arquivo de paginação.'],
+  ['the preparation stopped itself after an internal error', 'A preparação foi interrompida devido a um erro interno.'],
+  ['the preparation reported an error: its log says which', 'A preparação informou um erro. Consulte o registro para saber qual.'],
+  ['the preparation failed', 'A preparação falhou.'],
+  ['What was finished is kept.', 'O que já foi concluído será mantido.'],
+  ['close the game before preparing', 'Feche o jogo antes de iniciar a preparação.'],
+  ['close the game before changing the saved games', 'Feche o jogo antes de alterar os salvamentos.'],
+  ['there are no saved games yet', 'Ainda não há salvamentos.'],
+  ['the name of the copy is not valid', 'O nome da cópia é inválido.'],
+  ['the copy failed, nothing was changed', 'Falha ao criar a cópia. Nada foi alterado.'],
+  ['close the game first', 'Feche o jogo e aguarde o fim da preparação antes de continuar.'],
+  ['close the game (or wait for the preparation) before installing or removing a version', 'Feche o jogo (ou aguarde a preparação terminar) antes de instalar ou remover uma versão.'],
+  ['the game folder does not exist', 'A pasta do jogo não existe.'],
+  ["this version takes these settings only in the game's F1 menu", 'Esta versão aceita essas configurações somente pelo menu F1 do próprio jogo.'],
+  ['the game is already running', 'O jogo já está em execução. Feche-o antes de iniciá-lo novamente.'],
+  ['no newer launcher', 'Não há uma versão mais recente do launcher.'],
+  ['unexpected download address', 'O endereço de download é inesperado. Nada foi baixado.'],
+  ['invalid graphics card', 'Placa de vídeo inválida ou não reconhecida.'],
+  ["the download does not match the project web's SHA-256: nothing was changed", 'O download não corresponde ao SHA-256 publicado no site do projeto. Nada foi alterado.'],
+  ['unexpected download', 'O arquivo baixado não era o esperado. Nada foi alterado.'],
+  ['a shader preparation is running: wait for it or cancel it first', 'A preparação dos shaders está em andamento. Aguarde ou cancele antes de continuar.'],
+  ['that cache is a link to another folder: delete it by hand', 'Esse cache é um link para outra pasta. Exclua-o manualmente.'],
+  ['could not delete everything (a file may be in use)', 'Não foi possível excluir tudo (talvez algum arquivo esteja em uso).'],
+  ['that file is not a backup of saved games made by the launcher (no saves folder inside)', 'Esse arquivo não é um backup de salvamentos criado pelo launcher (não contém a pasta saves).'],
+  ['that backup holds no saved game of this game', 'Esse backup não contém salvamentos deste jogo.'],
+  ['the backup could not be written', 'Não foi possível gravar o backup.'],
+  ['cannot make the backup folder', 'Não foi possível criar a pasta de backup.'],
+  ['could not move the current saves aside', 'Não foi possível mover os salvamentos atuais para outro local.'],
+  ["could not put the backup's saves in place", 'Não foi possível restaurar os salvamentos do backup.'],
+];
+const errText = (e) => {
+  let message = String(e);
+  if (lang === 'es') return ERRORS_ES.reduce((s, [en, es]) => s.replace(en, es), message);
+  if (lang === 'pt') return ERRORS_PT.reduce((s, [en, pt]) => s.replace(en, pt), message);
+  return message;
+};
 
 let state = null;
 let releases = [];
@@ -538,7 +658,7 @@ function sayWebMoved() {
 async function ask(message) {
   try {
     return await T.dialog.confirm(String(message), { title: 'VIctory Bogdy', kind: 'warning', okLabel: t('yes'), cancelLabel: t('no') });
-  } catch (e) { toast(String(e), 'err'); return false; }
+  } catch (e) { toast(errText(e), 'err'); return false; }
 }
 
 // A short text asked for inside the launcher's own window; null when cancelled.
@@ -817,7 +937,7 @@ const valueOf = (el) => (el.type === 'checkbox' ? (el.checked ? el.dataset.on : 
 // Saves these settings alone, over the file: what the F1 menu saved meanwhile stays.
 async function saveSettings(changes) {
   try { state = await invoke('save_settings', { settings: changes }); renderSettings(); renderChecks(); }
-  catch (e) { toast(String(e), 'err'); }
+  catch (e) { toast(errText(e), 'err'); }
 }
 
 // Reads the settings file again: a change made in the F1 menu shows here without restarting the launcher.
@@ -993,7 +1113,7 @@ function wire() {
   $('#play-picture').onchange = async (e) => {
     if (!state?.self_contained) return saveSettings({ VICTORY_MENU_PICTURE: e.target.value });
     try { state = await invoke('set_own_picture', { picture: e.target.value }); renderSettings(); renderChecks(); }
-    catch (err) { toast(String(err), 'err'); }
+    catch (err) { toast(errText(err), 'err'); }
   };
   $$('select[data-key], input[type=checkbox][data-key]').forEach((el) => { el.onchange = () => saveSettings({ [el.dataset.key]: valueOf(el) }); });
   $('#play-version').onchange = async (e) => { await saveConfig({ selected: e.target.value }); loadExperiments(); loadCache(); loadPreplay(); };
@@ -1059,7 +1179,7 @@ function wire() {
     if (f) { if (!await saveConfig({ tables_path: f })) return; if (state.config.tables_path !== f) toast(t('tables.invalid'), 'err'); else await findTables(true); }
   };
   $('#find-tables').onclick = () => findTables(true);
-  $$('[data-folder]').forEach((b) => { b.onclick = () => invoke('open_folder', { which: b.dataset.folder }).catch((e) => toast(String(e), 'err')); });
+  $$('[data-folder]').forEach((b) => { b.onclick = () => invoke('open_folder', { which: b.dataset.folder }).catch((e) => toast(errText(e), 'err')); });
   $('#btn-reset').onclick = async () => {
     // As the F1 menu's "RESET ALL TO RECOMMENDED": every setting the version takes, asked first.
     if (!await ask(t('reset.ask'))) return;
@@ -1068,7 +1188,7 @@ function wire() {
       state = await invoke('save_settings', { settings: all });
       await saveConfig({ texture_room: 80, texture_reserve_mb: 3072, skip_preparation: false, ray_tracing: false, rt_chosen: false, frame_generator: '', hdr_off: false, hdr_on: false, f10: {}, ultrawide: '', quality: '' });
       renderSettings(); toast(t('saved'), 'ok');
-    } catch (e) { toast(String(e), 'err'); }
+    } catch (e) { toast(errText(e), 'err'); }
   };
   $('#btn-play').onclick = () => startGame($('#play-version').value);
   $('#profile-apply').onclick = async () => {
@@ -1077,12 +1197,12 @@ function wire() {
   };
   $('#profile-save').onclick = async () => {
     const name = (await askText(t('profile.ask')) || '').trim(); if (!name) return;
-    try { state = await invoke('save_profile', { name }); renderProfiles(name); toast(t('saved'), 'ok'); } catch (e) { toast(String(e), 'err'); }
+    try { state = await invoke('save_profile', { name }); renderProfiles(name); toast(t('saved'), 'ok'); } catch (e) { toast(errText(e), 'err'); }
   };
   $('#profile-delete').onclick = async () => {
     const id = $('#profile').value;
     if (BUILTIN_PROFILES.includes(id)) { toast(t('profile.builtin'), 'err'); return; }
-    try { state = await invoke('delete_profile', { name: id }); renderProfiles(); } catch (e) { toast(String(e), 'err'); }
+    try { state = await invoke('delete_profile', { name: id }); renderProfiles(); } catch (e) { toast(errText(e), 'err'); }
   };
   $('#btn-analyse').onclick = analyse;
   $('#btn-apply-rec').onclick = applyRecommendation;
@@ -1096,7 +1216,7 @@ function wire() {
   $('#rep-folder').onclick = openReportFolder;
   $('#rep-copy').onclick = copyReportPath;
   $('#rep-close').onclick = () => $('#report-dialog').close();
-  $('#btn-report-issue').onclick = async () => { try { const played = await beforeReport(); if (!played) return; await invoke('open_issue'); toast(t('perf.issueNote'), 'ok'); } catch (e) { toast(String(e), 'err'); } };
+  $('#btn-report-issue').onclick = async () => { try { const played = await beforeReport(); if (!played) return; await invoke('open_issue'); toast(t('perf.issueNote'), 'ok'); } catch (e) { toast(errText(e), 'err'); } };
   $('#clean-scan').onclick = scanClean;
   $('#clean-delete').onclick = deleteClean;
   $('#fps-close').onclick = () => $('#fps-dialog').close();
@@ -1446,7 +1566,7 @@ async function copyReportPath() {
 async function analyse() {
   $('#pc-rec').replaceChildren(el('div', 'muted', t('pc.analysing')));
   try { analysis = await invoke('analyse_pc'); renderAnalysis(); }
-  catch (e) { toast(String(e), 'err'); }
+  catch (e) { toast(errText(e), 'err'); }
 }
 
 function pcVars() {
@@ -1593,7 +1713,7 @@ const mb = (b) => (b >= 1073741824 ? `${(b / 1073741824).toFixed(1)} GB` : `${(b
 async function scanClean() {
   const list = $('#clean-list'); list.replaceChildren();
   let items = [];
-  try { items = await invoke('cleanup_scan'); } catch (e) { toast(String(e), 'err'); }
+  try { items = await invoke('cleanup_scan'); } catch (e) { toast(errText(e), 'err'); }
   if (!items.length) list.append(el('div', 'muted', t('clean.empty')));
   for (const it of items) {
     const row = el('label', 'pickrow'); const box = el('input'); box.type = 'checkbox'; box.value = it.id;
@@ -1622,7 +1742,7 @@ async function findTables(loud) {
     else if (r.status === 'invalid') toast(t('tables.invalid'), 'err');
     else if (r.status === 'missing') toast(t('tables.missing'), 'err');
     else if (loud) toast(t('tables.ok'), 'ok');
-  } catch (e) { toast(String(e), 'err'); }
+  } catch (e) { toast(errText(e), 'err'); }
 }
 
 (async () => {
@@ -1715,7 +1835,7 @@ Object.assign(STRINGS.en, {
 let mobileAdded = false;
 async function loadMobile() {
   let s;
-  try { s = await invoke('mobile_state'); } catch (e) { toast(String(e), 'err'); return; }
+  try { s = await invoke('mobile_state'); } catch (e) { toast(errText(e), 'err'); return; }
   const done = { 1: s.installed && s.running, 2: s.vigem, 3: mobileAdded };
   for (const [n, ok] of Object.entries(done)) $(`#mstep-${n}`).classList.toggle('done', !!ok);
 }
@@ -1936,7 +2056,7 @@ async function showLastRun(session) {
   const body = $('#fps-body'); body.replaceChildren(el('div', 'muted', t('last.loading')));
   try { $('#fps-dialog').showModal(); } catch { /* already open */ }
   let run = null; let live = false;
-  try { run = await invoke('last_run'); live = (await loadPreplay()).some((c) => c.code === 'running' && c.level === 'block'); } catch (e) { toast(String(e), 'err'); }
+  try { run = await invoke('last_run'); live = (await loadPreplay()).some((c) => c.code === 'running' && c.level === 'block'); } catch (e) { toast(errText(e), 'err'); }
   finally { lastRunBusy = false; }
   renderLastRun(run, session, live);
 }
@@ -1989,7 +2109,7 @@ let sizes = null; let measuring = false;
 async function scanSizes() {
   if (measuring) return;
   measuring = true; renderSizes();
-  try { sizes = await invoke('cache_sizes'); } catch (e) { toast(String(e), 'err'); }
+  try { sizes = await invoke('cache_sizes'); } catch (e) { toast(errText(e), 'err'); }
   finally { measuring = false; }
   renderSizes();
 }
@@ -2127,7 +2247,7 @@ function renderMods(s) {
   $('#mods-status').textContent = status;
 }
 async function loadMods() {
-  try { renderMods(await invoke('mods_state')); } catch (e) { toast(String(e), 'err'); }
+  try { renderMods(await invoke('mods_state')); } catch (e) { toast(errText(e), 'err'); }
   loadWebMods();
 }
 // Local entries from the retired community catalog.
@@ -2152,10 +2272,10 @@ async function loadWebMods() {
     const mk = (label, fn, cls = 'ghost') => { const b = document.createElement('button'); b.className = cls; b.textContent = label; b.onclick = fn; btns.append(b); return b; };
     mk(tags[m.id] ? t('wm.update') : t('wm.download'), async (ev) => {
       const b = ev.currentTarget; b.disabled = true;
-      try { await invoke('webmods_install', { id: m.id }); toast(t('wm.done').replace('{name}', m.name), 'ok'); } catch (err) { toast(String(err), 'err'); }
+      try { await invoke('webmods_install', { id: m.id }); toast(t('wm.done').replace('{name}', m.name), 'ok'); } catch (err) { toast(errText(err), 'err'); }
       loadWebMods();
     });
-    if (tags[m.id]) { mk(t('wm.open'), () => invoke('webmods_open', { id: m.id }).catch((err) => toast(String(err), 'err'))); mk(t('wm.remove'), async () => { try { await invoke('webmods_remove', { id: m.id }); } catch (err) { toast(String(err), 'err'); } loadWebMods(); }); }
+    if (tags[m.id]) { mk(t('wm.open'), () => invoke('webmods_open', { id: m.id }).catch((err) => toast(errText(err), 'err'))); mk(t('wm.remove'), async () => { try { await invoke('webmods_remove', { id: m.id }); } catch (err) { toast(errText(err), 'err'); } loadWebMods(); }); }
     mk(t('wm.source'), () => invoke('open_link', { which: 'repo:' + m.repo }).catch(() => {}));
     row.append(title, meta, desc, works, btns); box.append(row);
   }
@@ -2167,20 +2287,20 @@ for (const id of ['bogdy']) {
     try {
       const s = await invoke('mods_install', { id }); renderMods(s);
       toast(t('mods.done').replace('{name}', (s.menus.find((m) => m.id === id) || {}).name || id), 'ok');
-    } catch (e) { toast(String(e), 'err'); loadMods(); }
+    } catch (e) { toast(errText(e), 'err'); loadMods(); }
     b.disabled = false;
   };
   $(`#mods-uninstall-${id}`).onclick = async () => {
-    try { renderMods(await invoke('mods_uninstall', { id })); } catch (e) { toast(String(e), 'err'); }
+    try { renderMods(await invoke('mods_uninstall', { id })); } catch (e) { toast(errText(e), 'err'); }
   };
   $(`#mods-lic-${id}`).onclick = async () => {
-    try { await invoke('mods_licences', { id }); } catch (e) { toast(String(e), 'err'); }
+    try { await invoke('mods_licences', { id }); } catch (e) { toast(errText(e), 'err'); }
   };
 }
 for (const r of document.querySelectorAll('input[name="mods-choice"]')) {
   r.onchange = async () => {
     try { renderMods(await invoke('mods_choose', { choice: r.value })); }
-    catch (e) { toast(String(e), 'err'); loadMods(); }
+    catch (e) { toast(errText(e), 'err'); loadMods(); }
   };
 }
 // After a download: the new version's pipelines made in the background (Play stops it).
