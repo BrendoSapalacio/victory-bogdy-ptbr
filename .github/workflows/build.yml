@@ -1,0 +1,41 @@
+name: Compilar Launcher Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+
+      - name: Instalar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Instalar Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Instalar dependências
+        working-directory: launcher
+        run: npm ci
+
+      - name: Compilar Launcher
+        working-directory: launcher
+        run: npm run build
+
+      - name: Disponibilizar executável
+        uses: actions/upload-artifact@v4
+        with:
+          name: Launcher-PTBR-Windows
+          path: launcher/src-tauri/target/release/victory-bogdy-launcher.exe
+          if-no-files-found: error
