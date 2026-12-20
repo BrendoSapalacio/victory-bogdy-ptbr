@@ -276,6 +276,8 @@ STRINGS.pt = {
 // Complemento integral da localização PT-BR: diálogos, F10, salvamentos,
 // análise, desempenho, preparação, armazenamento e recursos auxiliares.
 Object.assign(STRINGS.pt, {
+  'nav.pc':'Meu PC', 'nav.perf':'Desempenho', 'mods.repo':'Repositório',
+  'nav.saves':'Partidas salvas', 'win.min':'Minimizar', 'win.max':'Maximizar', 'win.close':'Fechar',
   'profile.label':'Perfil', 'profile.apply':'Aplicar', 'profile.save':'Salvar configuração atual…', 'profile.ok':'Salvar', 'profile.delete':'Excluir',
   'prof.quality':'Qualidade', 'prof.performance':'Desempenho', 'prof.rt-pretty':'Ray tracing aprimorado', 'profile.ask':'Nome do perfil (salva imagem, FSR, geração de quadros, filtragem, texturas, ray tracing, qualidade de imagem e HDR):', 'profile.applied':'Perfil aplicado', 'profile.builtin':'Os perfis originais do launcher não podem ser excluídos.', 'rollback':'↩ Jogar com a versão anterior: ',
   'prep.compiling':'Compilando pipelines (etapa mais demorada): ', 'prep.cancel':'Cancelar', 'prep.skip':'Jogar sem aguardar', 'prep.cancelled':'Preparação interrompida. O que já foi feito será mantido e continuará na próxima vez.', 'prep.anyway':'Você pode jogar sem preparar; haverá mais travamentos durante a compilação.',
