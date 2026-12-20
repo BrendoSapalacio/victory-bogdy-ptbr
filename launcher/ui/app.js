@@ -365,6 +365,25 @@ Object.assign(STRINGS.pt, {
   'f10.v.pt':'Português (Brasil)',
 });
 
+ 
+// Complemento PT-BR: avisos de drivers AMD, Linux e erros de inicialização.
+Object.assign(STRINGS.pt, {
+  'fix.driver.rdna4': 'Seu driver é anterior a 2025. Para RX 9000: instale o Adrenalin 26.10.1 ou mais recente (recomendado: 26.12.1, de 16/12/2026), disponível em amd.com/support.',
+  'fix.driver.rdna3': 'Seu driver é anterior a 2025. Para RX 7000: recomenda-se o Adrenalin 26.12.1 (16/12/2026) ou mais recente, disponível em amd.com/support.',
+  'fix.driver.rdna12': 'Seu driver é anterior a 2025. Para RX 5000/6000: instale a versão mais recente disponibilizada pela AMD para sua placa (amd.com/support).',
+  'tip.adrenalin': 'Dica: desative AFMF, HYPR-RX, RSR e Radeon Anti-Lag no Adrenalin para este jogo. O próprio jogo já inclui FSR FG e Anti-Lag 2.',
+  'fix.driver.mesa': 'Sua versão do Mesa é anterior a 2025 (ou não foi possível identificá-la). Atualize o Mesa para a versão 25.0 ou mais recente (RADV, driver Vulkan da AMD no Linux; para RX 9000, use a versão mais recente disponível na sua distribuição) e reinicie.',
+  'fix.driver.radv': 'Sua Radeon não está usando o RADV (Mesa). O jogo funciona com vkd3d-proton, desenvolvido e testado com RADV. Remova o AMDVLK ou o driver proprietário da AMD e utilize o Mesa 25.0 ou mais recente.',
+  'pp.driver.warn.linux': 'O Vulkan encontrou apenas um renderizador por software (llvmpipe). Instale o Mesa (RADV) e o suporte Vulkan da sua distribuição para sua placa AMD.',
+  'pp.disk.warn.linux': 'Restam {n} GB livres no disco usado pelos caches (menos de 10 GB). A preparação dos shaders e o prefixo do Proton precisam de espaço. Libere espaço em disco.',
+  'pp.commit.warn.linux': 'Restam apenas {n} GB de RAM livre mais memória swap (menos de 8 GB), e o jogo reserva entre 9 e 12 GB. Ele pode fechar por falta de memória. Feche programas ou aumente a memória swap.',
+  'fail.memory.linux': 'O sistema ficou sem memória. Feche outros programas ou aumente a memória swap.',
+  'fail.notamd': 'O VIctory Bogdy é compatível somente com placas de vídeo AMD.',
+  'fail.mixed': 'Instalação inconsistente: a pasta desta versão contém scripts de outra versão. Desinstale-a na seção Versões e instale-a novamente.',
+  'fail.nodriver': 'Foi detectada uma placa Radeon sem o driver da AMD. Instale o AMD Software (Adrenalin) e tente novamente.',
+  'fail.nodriver.linux': 'Foi detectada uma placa Radeon sem um driver AMD em uso. Instale o Mesa 25.0 ou mais recente (RADV) e tente novamente.',
+});
+
 let lang = (() => {
   try {
     const saved = String(localStorage.getItem('lang') || 'es').trim().toLowerCase();
