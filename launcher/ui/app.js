@@ -270,6 +270,15 @@ STRINGS.pt = {
   'saves.copies':'Cópias', 'saves.importDir':'Importar pasta', 'saves.importNote':'Importe uma pasta ou arquivo ZIP de salvamento.', 'saves.importZip':'Importar ZIP', 'saves.keep':'Manter cópia', 'saves.note':'Gerencie e faça cópias de segurança dos seus salvamentos.', 'saves.now':'Salvar agora', 'saves.over':'Substituir salvamento?', 'saves.title':'Salvamentos',
   'settings.reserve':'Reserva de VRAM (MiB)', 'settings.room':'Espaço para texturas (% da VRAM)', 'settings.rtmissing':'A versão escolhida não oferece um controle de ray tracing que o launcher possa ativar.', 'settings.rtnote':'Melhora a iluminação, as sombras e os reflexos; custa cerca de 5 FPS. Na primeira execução, os shaders serão preparados.', 'settings.rtwins':'O ray tracing já está ativado; o modo de teste não será usado.', 'settings.tables':'Tabelas de textura BCPack (suas; não incluídas)',
   'size.note':'O tamanho é estimado com base nos arquivos encontrados.', 'size.scan':'Verificar tamanho', 'size.title':'Tamanho', 'st.backupdir':'Pasta de backup', 'st.cachenote':'Os caches de shaders não são removidos.', 'st.caches':'Caches', 'st.default':'Padrão', 'st.measure':'Medir', 'st.note':'Gerencie o espaço usado pelo jogo e pelo launcher.', 'st.saves':'Salvamentos', 'st.savesnote':'Os arquivos de salvamento permanecem no seu computador.', 'st.settings':'Configurações', 'st.title':'Armazenamento',
+  'q.native22':'Qualidade (FSR em modo Qualidade, escala 1/1,5)',
+  'tables.copied':'Tabelas BCPack encontradas e copiadas: ',
+  'tables.ok':'Tabelas BCPack válidas.',
+  'tables.invalid':'Este arquivo não é uma tabela BCPack válida (tamanho ou conteúdo). Selecione seu arquivo bcpack-tables.bin.',
+  'tables.missing':'Não foram encontradas suas tabelas BCPack. Elas não acompanham o projeto e não podem ser redistribuídas. Você precisa do seu próprio arquivo bcpack-tables.bin. Coloque-o em Downloads, na Área de Trabalho, em Documentos ou na pasta do jogo e clique em “Buscar”, ou selecione-o em “Escolher…”.',
+  'open.game':'Abrir pasta do jogo', 'open.versions':'Abrir pasta das versões', 'open.logs':'Abrir pasta dos registros',
+  'mem.card':'Placa de vídeo', 'mem.cardunknown':'Placa de vídeo não identificada',
+  'mem.range':'Faixa recomendada',
+
 };
 
 
