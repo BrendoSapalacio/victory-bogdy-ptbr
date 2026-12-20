@@ -409,6 +409,12 @@ Object.assign(STRINGS.pt, {
   'settings.exp': 'Modo de teste (avançado)',
 });
 
+
+Object.assign(STRINGS.pt, {
+  rtPreparing: 'Ray tracing: primeiro os shaders serão preparados (isso pode levar alguns minutos); em seguida, o jogo será iniciado.',
+  'settings.note': 'São as mesmas configurações do menu F10 dentro do jogo.',
+});
+
 let lang = (() => {
   try {
     const saved = String(localStorage.getItem('lang') || 'es').trim().toLowerCase();
