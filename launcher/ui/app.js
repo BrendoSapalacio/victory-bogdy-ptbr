@@ -768,6 +768,36 @@ Object.assign(STRINGS.en, {
   'gs.missing': 'A text of this setting is missing in one language: the other one is shown.',
 });
 
+// Tradução PT-BR das configurações dinâmicas vindas do settings.schema.json do jogo.
+Object.assign(STRINGS.pt, {
+  'gs.g.display':'Tela', 'gs.g.upscaling':'Upscaling', 'gs.g.rt':'Ray tracing',
+  'gs.g.textures':'Texturas e memória', 'gs.g.quality':'Predefinição de qualidade', 'gs.g.game':'Jogo',
+  'gs.k.picture_mode':'Modo de imagem', 'gs.k.hdr':'HDR10', 'gs.k.vsync':'Sincronização vertical (V-Sync)',
+  'gs.k.upscaler':'Upscaler', 'gs.k.frame_generation':'Geração de quadros', 'gs.k.frame_generator':'Tecnologia de geração de quadros',
+  'gs.k.ray_tracing':'Nível de ray tracing', 'gs.k.texture_preset':'Qualidade das texturas',
+  'gs.k.texture_detail':'Detalhamento das texturas', 'gs.k.vram_target':'Limite de uso da memória de vídeo (VRAM)',
+  'gs.k.bogdy_preset':'Predefinição PS5', 'gs.k.weather_fix':'Correção do clima dinâmico',
+  'gs.k.engine_version':'Versão do mecanismo', 'gs.k.internal_flag':'Opção interna', 'gs.k.f10_only':'Somente no menu F10',
+  'gs.about.picture_mode':'Escolha o perfil de imagem do jogo. A alteração exige reiniciar o jogo.',
+  'gs.about.hdr':'Define o uso de HDR na imagem.', 'gs.about.vsync':'Sincroniza os quadros com a taxa de atualização da tela.',
+  'gs.about.upscaler':'Escolha a tecnologia de upscaling usada pelo jogo.',
+  'gs.about.frame_generation':'Define o multiplicador de geração de quadros.',
+  'gs.about.frame_generator':'Escolha a tecnologia usada para gerar quadros adicionais.',
+  'gs.about.ray_tracing':'Define o nível de ray tracing. A alteração exige reiniciar o jogo.',
+  'gs.about.texture_preset':'Aplica uma predefinição de qualidade e uso de memória das texturas.',
+  'gs.about.texture_detail':'Ajusta o nível de detalhes das texturas.',
+  'gs.about.vram_target':'Define a porcentagem da VRAM que o jogo pode utilizar.',
+  'gs.about.bogdy_preset':'Aplica a predefinição de qualidade inspirada no PS5.',
+  'gs.about.weather_fix':'Ativa ou desativa a correção do clima dinâmico.',
+  'gs.v.off':'Desativado', 'gs.v.on':'Ativado', 'gs.v.auto':'Automático', 'gs.v.default':'Padrão',
+  'gs.v.fsr':'AMD FSR', 'gs.v.xess':'Intel XeSS', 'gs.v.dlss':'NVIDIA DLSS',
+  'gs.v.2x':'2x', 'gs.v.3x':'3x', 'gs.v.4x':'4x', 'gs.v.6x':'6x',
+  'gs.v.lite':'Leve', 'gs.v.full':'Completo', 'gs.v.max':'Máximo', 'gs.v.balanced':'Equilibrado',
+  'gs.v.8gb':'Perfil para 8 GB de VRAM', 'gs.v.ps5':'PS5',
+  'gs.v.60%':'60%', 'gs.v.70%':'70%', 'gs.v.75%':'75%', 'gs.v.80%':'80%', 'gs.v.88%':'88%',
+  'gs.v.1 level down':'1 nível abaixo', 'gs.v.2 levels down':'2 níveis abaixo',
+});
+
 let gs = null; // { tag, schema, rows, values } of the version the page shows, or null (old path)
 let gsBusy = false;
 let gsAgain = false; // a refresh asked while one was running: done right after it
@@ -778,8 +808,14 @@ const gsEffective = (key) => gs?.values?.effective?.settings?.[key] || null;
 // What a row shows: what the running game says it uses, else what the file says.
 const gsShown = (key) => gsEffective(key)?.value ?? gsFile(key);
 const gsLang = (o) => (o && (o[lang] || o.en || o.es)) || '';
+const gsText = (key, fallback = '') => {
+  const translated = t(`gs.${key}`);
+  return translated === `gs.${key}` ? fallback : translated;
+};
 function gsValueLabel(row, value) {
   if (value === 'default') return t('gs.default');
+  const translated = gsText(`v.${value}`);
+  if (translated) return translated;
   return row.value_labels?.[lang]?.[value] ?? row.value_labels?.en?.[value] ?? f10Text(`f10.v.${value}`, value);
 }
 // The version the page shows (the chosen one when installed, else the newest).
@@ -833,7 +869,7 @@ function gsRtOn() {
 
 function gsField(row) {
   const field = document.createElement('div'); field.className = 'field gs-field';
-  const label = document.createElement('label'); label.htmlFor = `gs-${row.key}`; label.textContent = gsLang(row.label) || row.key;
+  const label = document.createElement('label'); label.htmlFor = `gs-${row.key}`; label.textContent = gsText(`k.${row.key}`, gsLang(row.label) || row.key);
   field.append(label);
   const eff = gsEffective(row.key);
   const file = gsFile(row.key);
@@ -873,7 +909,7 @@ function gsField(row) {
     marks.append(r);
   }
   field.append(marks);
-  const about = gsLang(row.about);
+  const about = gsText(`about.${row.key}`, gsLang(row.about));
   if (about) { const small = document.createElement('small'); small.textContent = about; field.append(small); field.title = about; }
   return field;
 }
@@ -916,7 +952,7 @@ function renderGameSettings() {
   for (const group of gs.schema.groups) {
     const rows = gs.rows.filter((r) => r.group === group.id && r.special !== 'ps5' && (advanced || r.level === 'basic'));
     if (!rows.length) continue;
-    const head = document.createElement('h3'); head.textContent = gsLang(group.label) || group.id;
+    const head = document.createElement('h3'); head.textContent = gsText(`g.${group.id}`, gsLang(group.label) || group.id);
     const grid = document.createElement('div'); grid.className = 'f10-grid';
     for (const row of rows) grid.append(gsField(row));
     box.append(head, grid);
