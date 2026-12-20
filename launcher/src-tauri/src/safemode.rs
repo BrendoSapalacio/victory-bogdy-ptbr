@@ -8,7 +8,7 @@ use std::io::{Read, Seek, SeekFrom};
 use std::path::Path;
 
 /// The engine leaves out those the card does not have.
-const SAFE: [(&str, &str); 8] = [
+pub const SAFE: [(&str, &str); 8] = [
     ("frame_generation", "off"),
     ("frame_generator", "fsr"),
     ("upscaler", "fsr"),

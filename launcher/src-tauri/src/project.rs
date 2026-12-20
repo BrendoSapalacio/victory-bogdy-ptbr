@@ -148,11 +148,12 @@ mod tests {
             engine.part_url(&engine.parts[0]),
             asset_url("v2.5.0", &engine.parts[0].name)
         );
-        for url in [
-            engine.part_url(&engine.parts[0]),
-            crate::pwsh::download_url(1),
-            asset_url(crate::catalog::RELEASE_TAG, crate::catalog::FILE),
-        ] {
+        #[cfg_attr(not(launcher_windows), allow(unused_mut))]
+        let mut urls = vec![engine.part_url(&engine.parts[0]), asset_url(crate::catalog::RELEASE_TAG, crate::catalog::FILE)];
+        // PowerShell 7 is a Windows piece (the Linux build has no `pwsh` module).
+        #[cfg(launcher_windows)]
+        urls.push(crate::pwsh::download_url(1));
+        for url in urls {
             assert!(url.starts_with("https://git.victorybogdy.com/victory-bogdy/victory-bogdy/releases/download/"), "{url}");
             assert!(!url.to_ascii_lowercase().contains(&old_host()), "{url}");
         }

@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! The settings file the F1 menu and the launcher share
+//! The settings file the F10 menu and the launcher share
 //! (`%LOCALAPPDATA%\VIctoryBogdy\amd-settings.txt`, `KEY=value` lines).
 //!
 //! One table says which keys and values exist: the `$menuAllowed` block of a
 //! version's own `scripts/PLAY_AMD.ps1`, which is what that version applies at
-//! each start (the runtime's F1 menu is tied to it by a test of its own). The
+//! each start (the runtime's F10 menu is tied to it by a test of its own). The
 //! launcher reads it from the chosen version, so the settings page offers what
 //! that version takes; its built-in table is the same block of the script it
 //! was built beside.
 //!
 //! A save changes only the keys it is given: every other line of the file
-//! stays, also keys and values this launcher does not know (a newer F1 menu's).
+//! stays, also keys and values this launcher does not know (a newer F10 menu's).
 
 use std::collections::BTreeMap;
 
@@ -100,7 +100,7 @@ pub fn merged(text: &str, changes: &BTreeMap<String, String>, tables: &[&Table])
             None => lines.push((key.clone(), value.clone())),
         }
     }
-    let mut out = String::from("# Saved by the F1 menu or the VIctory Bogdy launcher; applied at every start (an empty value: unset).\n");
+    let mut out = String::from("# Saved by the F10 menu or the VIctory Bogdy launcher; applied at every start (an empty value: unset).\n");
     for (k, v) in lines {
         out.push_str(&format!("{k}={v}\n"));
     }
@@ -137,8 +137,8 @@ mod tests {
     #[test]
     fn should_keep_unknown_keys_and_values_when_saving_one_setting() {
         let table = table_of_script(SCRIPT);
-        // What an F1 menu newer than this launcher may have saved, with Windows line ends.
-        let file = "# Saved by the F1 menu\r\nVICTORY_MENU_PICTURE=series-s\r\nVICTORY_NEW_THING=7\r\nVICTORY_MOUSE_CAPTURE=later\r\nVICTORY_KEY_A=32\r\n";
+        // What an F10 menu newer than this launcher may have saved, with Windows line ends.
+        let file = "# Saved by the F10 menu\r\nVICTORY_MENU_PICTURE=series-s\r\nVICTORY_NEW_THING=7\r\nVICTORY_MOUSE_CAPTURE=later\r\nVICTORY_KEY_A=32\r\n";
         let text = merged(file, &map(&[("VICTORY_FPS_LINE", "0"), ("VICTORY_MENU_PICTURE", "series-x")]), &[&table]).unwrap();
         let lines: Vec<&str> = text.lines().skip(1).collect();
         assert_eq!(lines, ["VICTORY_MENU_PICTURE=series-x", "VICTORY_NEW_THING=7", "VICTORY_MOUSE_CAPTURE=later", "VICTORY_KEY_A=32", "VICTORY_FPS_LINE=0"]);

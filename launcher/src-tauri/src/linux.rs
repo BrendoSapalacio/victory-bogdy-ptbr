@@ -59,6 +59,9 @@ pub fn start_command(
     proton: Option<&Path>,
 ) -> Command {
     let mut cmd = Command::new(shell);
+    // A launcher run from an AppImage: the game must not get its bundled libraries (umu-run and Proton
+    // would load them) nor folders of its mount, which closes with the launcher.
+    leave_appimage(&mut cmd);
     cmd.args(platform::play_args(script, game, console, prepare, intro))
         .current_dir(version_dir)
         .envs(platform::play_env(private, logs, proton))
@@ -66,6 +69,18 @@ pub fn start_command(
         .stdin(Stdio::null());
     detach(&mut cmd);
     cmd
+}
+
+/// What a program this launcher starts inherits, without the AppImage's own environment
+/// ([`platform::appimage_env_fix`]; nothing changes when the launcher is not an AppImage).
+pub fn leave_appimage(cmd: &mut Command) {
+    let vars: Vec<(String, String)> = std::env::vars().collect();
+    for (name, value) in platform::appimage_env_fix(&vars) {
+        match value {
+            Some(v) => cmd.env(name, v),
+            None => cmd.env_remove(name),
+        };
+    }
 }
 
 /// Its own process group, so the whole start (script, umu-run, Proton) can be ended at once.
@@ -166,5 +181,16 @@ mod tests {
         assert_eq!(c.get_program().to_string_lossy(), "/usr/bin/bash");
         let envs: Vec<String> = c.get_envs().filter_map(|(k, _)| k.to_str().map(String::from)).collect();
         assert!(envs.iter().any(|k| k == "VICTORY_LINUX_DATA") && envs.iter().any(|k| k == "VICTORY_LINUX_LOGS"));
+    }
+
+    #[test]
+    fn should_hand_the_engine_environment_to_play_sh() {
+        // The start adds the engine environment after the command is built (lib.rs `start_plan`):
+        // the PS5 preset reaches play.sh, whose env_amd.sh keeps it (BOGDY_PRESET_PS5 is in the
+        // package's scripts/engine-switches.txt from V2.8) and umu-run hands it to the game.
+        let mut c = start_command(PathBuf::from("/usr/bin/bash"), Path::new("/v/linux/play.sh"), Path::new("/v"), "/g", None, false, false, Path::new("/d"), Path::new("/l"), None);
+        c.envs([("BOGDY_PRESET_PS5".to_string(), "1".to_string())]);
+        let value = c.get_envs().find(|(k, _)| *k == "BOGDY_PRESET_PS5").and_then(|(_, v)| v).map(|v| v.to_string_lossy().into_owned());
+        assert_eq!(value.as_deref(), Some("1"));
     }
 }

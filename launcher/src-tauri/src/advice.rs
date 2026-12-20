@@ -29,6 +29,9 @@ pub struct PcInfo {
     /// Free space where the versions and shader caches live (%LOCALAPPDATA%'s drive).
     pub free_disk_gb: Option<u64>,
     pub windows_build: String,
+    /// Read by the Linux build: `driver` is then the Radeon's Vulkan driver (`radv (Mesa 25.1.0)`),
+    /// judged by the Mesa rule ([`crate::platform::linux_driver_ok`]), never by the Adrenalin one.
+    pub linux: bool,
 }
 
 pub const AMD: u32 = 0x1002;
@@ -50,14 +53,14 @@ pub struct Recommendation {
     pub framegen: &'static str,
     pub ray_tracing: bool,
     pub texture_room: u32,
-    /// The preset's F1 menu keys and values ([`preset_for`] writes those the chosen version takes).
+    /// The preset's F10 menu keys and values ([`preset_for`] writes those the chosen version takes).
     pub settings: BTreeMap<String, String>,
     pub picks: Vec<Pick>,
     /// Warnings about the PC as a whole (text keys).
     pub notes: Vec<&'static str>,
 }
 
-/// The picture settings a new player starts with, as the F1 menu's "RESET ALL TO RECOMMENDED"
+/// The picture settings a new player starts with, as the F10 menu's "RESET ALL TO RECOMMENDED"
 /// gives them: what is played and tested on the project's own PC (6-core Zen 2, 16 GB card, 48 GB).
 pub const DEFAULT_SETTINGS: &[(&str, &str)] = &[
     ("VICTORY_MENU_PICTURE", "series-s-fsr"),
@@ -194,12 +197,90 @@ fn driver_major(driver: &str) -> Option<u32> {
     driver.split('.').next()?.trim().parse().ok()
 }
 
-/// AMD drivers from before 2025 report a first number below 32.
+/// The Radeon family the driver advice is given for (launcher 2.2.0), by the card's name.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DriverFamily {
+    /// RX 9000 (RDNA 4): FSR frame generation pacing in the driver from Adrenalin 26.10.1.
+    Rdna4,
+    /// RX 7000 (RDNA 3).
+    Rdna3,
+    /// RX 5000 / RX 6000 (RDNA 1/2): AMD's separate maintenance branch on Windows.
+    Rdna12,
+    /// Any other name (integrated, workstation, unknown).
+    Other,
+}
+
+/// "AMD Radeon RX 9060 XT" -> RX 9000; "Radeon RX 7900 XTX" -> RX 7000; "RX 6600" / "RX 5700 XT" -> RX 5000/6000.
+pub fn driver_family(gpu: &str) -> DriverFamily {
+    let n = gpu.to_ascii_lowercase();
+    let Some(at) = n.find("rx ") else { return DriverFamily::Other };
+    let digits: String = n[at + 3..].chars().take_while(char::is_ascii_digit).collect();
+    if digits.len() != 4 {
+        return DriverFamily::Other;
+    }
+    match digits.as_bytes()[0] {
+        b'9' => DriverFamily::Rdna4,
+        b'7' => DriverFamily::Rdna3,
+        b'5' | b'6' => DriverFamily::Rdna12,
+        _ => DriverFamily::Other,
+    }
+}
+
+/// The lowest Windows driver version (`a.b.c.d`, as Windows reports it) a family should have.
+///
+/// Wanted (backups\v28-research\ADRENALIN-DRIVER.md): RX 9000 at least Adrenalin 26.10.1, RX 7000 and
+/// RX 9000 recommended 26.12.1 (2026-12-16), RX 5000/6000 the latest of their branch (no hard minimum).
+/// The mapping from an Adrenalin release to the Windows driver string (e.g. "32.0.2xxxx.yyyy") is not
+/// confirmed: AMD's release notes for 26.10.1 / 26.12.1 could not be read (the research's point 12 leaves
+/// 32.0.21045.35002 unmapped). Until it is read from amd.com, every family keeps the old rule (a first
+/// number of 32, i.e. 2025 or later) and only the advice text differs by family. Fill a value here once
+/// the mapping is confirmed; the comparison is ready and tested.
+///
+/// V3.0: the mapping read from AMD's notes (26.10.1 = 32.0.32015.7029, 26.12.1 = 32.0.32031.5009, maintenance
+/// package 32.0.21045.35002; marked unconfirmed there) is used by the dependencies panel (`deps::driver_dep`),
+/// which says "update" without turning this line (a hard warning) on: the 2025 floor stays what blocks nothing.
+fn min_windows_driver(family: DriverFamily) -> Option<[u32; 4]> {
+    match family {
+        DriverFamily::Rdna4 | DriverFamily::Rdna3 | DriverFamily::Rdna12 | DriverFamily::Other => None,
+    }
+}
+
+/// `32.0.21025.10016` -> [32, 0, 21025, 10016]; anything else: `None`.
+fn driver_version(driver: &str) -> Option<[u32; 4]> {
+    let parts: Vec<u32> = driver.trim().split('.').map(str::parse).collect::<Result<_, _>>().ok()?;
+    parts.try_into().ok()
+}
+
+/// Whether `driver` is older than `min` (all four numbers compared in order); `None`: unreadable.
+fn driver_below(driver: &str, min: [u32; 4]) -> Option<bool> {
+    driver_version(driver).map(|v| v < min)
+}
+
+/// Old for its family: under the family's minimum when one is confirmed, else (and always as a floor)
+/// a driver from before 2025 (first number below 32). Only the Radeon driver is judged; a warning only.
 fn driver_old(pc: &PcInfo) -> Option<bool> {
+    if pc.linux {
+        // Linux: Mesa's RADV from 2025 on (Adrenalin does not exist there).
+        return if pc.gpu_vendor == AMD { crate::platform::linux_driver_ok(&pc.driver).map(|ok| !ok) } else { None };
+    }
     let major = driver_major(&pc.driver)?;
-    match pc.gpu_vendor {
-        AMD => Some(major < 32),
-        _ => None,
+    if pc.gpu_vendor != AMD {
+        return None;
+    }
+    let below_family = min_windows_driver(driver_family(&pc.gpu)).and_then(|min| driver_below(&pc.driver, min)).unwrap_or(false);
+    Some(major < 32 || below_family)
+}
+
+/// The how-to-fix text for the driver line, by family.
+fn driver_fix(pc: &PcInfo) -> &'static str {
+    if pc.linux {
+        return crate::platform::linux_driver_fix(&pc.driver);
+    }
+    match driver_family(&pc.gpu) {
+        DriverFamily::Rdna4 => "fix.driver.rdna4",
+        DriverFamily::Rdna3 => "fix.driver.rdna3",
+        DriverFamily::Rdna12 => "fix.driver.rdna12",
+        DriverFamily::Other => "fix.driver",
     }
 }
 
@@ -213,10 +294,13 @@ pub fn system_check(pc: &PcInfo, tables_ok: Option<bool>) -> Vec<Check> {
     let mut add = |code: &'static str, (is_known, ok): (bool, bool), fix: &'static str| {
         out.push(Check { code, ok, known: is_known, fix });
     };
-    add("driver", known(driver_old(pc).map(|old| !old)), "fix.driver");
+    add("driver", known(driver_old(pc).map(|old| !old)), driver_fix(pc));
     add("rebar", known(pc.rebar), "fix.rebar");
-    add("hags", known(pc.hags), "fix.hags");
-    add("gamemode", known(pc.game_mode), "fix.gamemode");
+    // Windows settings (hardware-accelerated GPU scheduling, Game Mode): no such thing on Linux.
+    if !pc.linux {
+        add("hags", known(pc.hags), "fix.hags");
+        add("gamemode", known(pc.game_mode), "fix.gamemode");
+    }
     add("disk", known(pc.free_disk_gb.map(|gb| gb >= LOW_DISK_GB)), "fix.disk");
     if let Some(ok) = tables_ok {
         add("tables", (true, ok), "fix.tables");
@@ -384,5 +468,73 @@ mod tests {
         assert_eq!(driver_old(&PcInfo { gpu_vendor: AMD, driver: "31.0.15.6094".into(), ..Default::default() }), Some(true));
         assert_eq!(driver_old(&PcInfo { gpu_vendor: AMD, driver: "32.0.21025.10016".into(), ..Default::default() }), Some(false));
         assert_eq!(driver_old(&PcInfo { gpu_vendor: 0x8086, driver: "32.0.101.6000".into(), ..Default::default() }), None, "only the Radeon driver is judged");
+    }
+
+    #[test]
+    fn should_tell_the_radeon_family_by_name() {
+        assert_eq!(driver_family("AMD Radeon RX 9060 XT"), DriverFamily::Rdna4);
+        assert_eq!(driver_family("AMD Radeon RX 9070 XT"), DriverFamily::Rdna4);
+        assert_eq!(driver_family("AMD Radeon RX 7900 XTX"), DriverFamily::Rdna3);
+        assert_eq!(driver_family("AMD Radeon RX 7600M XT"), DriverFamily::Rdna3);
+        assert_eq!(driver_family("AMD Radeon RX 6600"), DriverFamily::Rdna12);
+        assert_eq!(driver_family("AMD Radeon RX 5700 XT"), DriverFamily::Rdna12);
+        assert_eq!(driver_family("Radeon RX 580 Series"), DriverFamily::Other, "Polaris: three digits");
+        assert_eq!(driver_family("AMD Radeon(TM) Graphics"), DriverFamily::Other);
+        assert_eq!(driver_family(""), DriverFamily::Other);
+    }
+
+    #[test]
+    fn should_compare_the_whole_driver_version() {
+        let min = [32, 0, 21030, 1000];
+        assert_eq!(driver_below("32.0.21025.10016", min), Some(true), "third number decides before the fourth");
+        assert_eq!(driver_below("32.0.21030.999", min), Some(true));
+        assert_eq!(driver_below("32.0.21030.1000", min), Some(false));
+        assert_eq!(driver_below("32.0.21045.35002", min), Some(false));
+        assert_eq!(driver_below("33.0.1.1", min), Some(false));
+        assert_eq!(driver_below("32.0.21030", min), None, "three numbers: unreadable");
+        assert_eq!(driver_below("abc", min), None);
+    }
+
+    #[test]
+    fn should_keep_the_2025_rule_for_every_family_until_the_mapping_is_confirmed_and_give_family_advice() {
+        for gpu in ["AMD Radeon RX 9060 XT", "AMD Radeon RX 7900 XTX", "AMD Radeon RX 6600", "AMD Radeon RX 5700 XT", "Radeon RX 580 Series"] {
+            assert_eq!(min_windows_driver(driver_family(gpu)), None, "{gpu}: no unconfirmed minimum");
+            let pc = |driver: &str| PcInfo { gpu: gpu.into(), gpu_vendor: AMD, driver: driver.into(), ..Default::default() };
+            assert_eq!(driver_old(&pc("31.0.24033.1003")), Some(true), "{gpu}");
+            assert_eq!(driver_old(&pc("32.0.21001.1")), Some(false), "{gpu}");
+        }
+        let fix = |gpu: &str| driver_fix(&PcInfo { gpu: gpu.into(), gpu_vendor: AMD, ..Default::default() });
+        assert_eq!(fix("AMD Radeon RX 9060 XT"), "fix.driver.rdna4");
+        assert_eq!(fix("AMD Radeon RX 7800 XT"), "fix.driver.rdna3");
+        assert_eq!(fix("AMD Radeon RX 6700 XT"), "fix.driver.rdna12");
+        assert_eq!(fix("Radeon RX 580 Series"), "fix.driver");
+        // A warning line only: an old driver never blocks (the check has no blocking level).
+        let checks = system_check(&PcInfo { gpu: "AMD Radeon RX 9060 XT".into(), gpu_vendor: AMD, driver: "31.0.1.1".into(), ..Default::default() }, None);
+        let line = checks.iter().find(|c| c.code == "driver").unwrap();
+        assert!(!line.ok && line.known && line.fix == "fix.driver.rdna4");
+    }
+
+    #[test]
+    fn should_judge_a_linux_driver_by_mesa_and_never_give_adrenalin_advice_there() {
+        let linux = |driver: &str| PcInfo { gpu: "AMD Radeon RX 9060 XT (RADV GFX1200)".into(), gpu_vendor: AMD, driver: driver.into(), linux: true, ..Default::default() };
+        let line = |pc: &PcInfo| system_check(pc, None).into_iter().find(|c| c.code == "driver").unwrap();
+        let ok = line(&linux("radv (Mesa 25.1.0-1ubuntu1)"));
+        assert!(ok.ok && ok.known);
+        let old = line(&linux("radv (Mesa 24.2.8)"));
+        assert!(!old.ok && old.known && old.fix == "fix.driver.mesa", "{old:?}");
+        let other = line(&linux("AMD open-source driver (2025.Q2.1 (LLPC))"));
+        assert!(!other.ok && other.fix == "fix.driver.radv", "{other:?}");
+        // No vulkaninfo: shown as not known, not warned about.
+        let unknown = line(&linux(""));
+        assert!(unknown.ok && !unknown.known);
+        // A Windows-looking version string on Linux is not read with the Windows rule.
+        assert!(!line(&linux("31.0.1.1")).fix.starts_with("fix.driver.rdna"));
+        // Only the Radeon is judged; Windows-only lines (HAGS, Game Mode) are left out on Linux.
+        assert_eq!(driver_old(&PcInfo { gpu_vendor: 0x10de, ..linux("radv (Mesa 20.0.0)") }), None);
+        let codes: Vec<&str> = system_check(&linux("radv (Mesa 25.1.0)"), Some(true)).iter().map(|c| c.code).collect();
+        assert_eq!(codes, ["driver", "rebar", "disk", "tables"]);
+        // Windows keeps every line.
+        let codes: Vec<&str> = system_check(&test_pc(), Some(true)).iter().map(|c| c.code).collect();
+        assert_eq!(codes, ["driver", "rebar", "hags", "gamemode", "disk", "tables"]);
     }
 }

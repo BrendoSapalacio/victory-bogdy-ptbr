@@ -138,6 +138,10 @@ pub struct VkGpu {
     pub device_id: u32,
     pub cpu: bool,
     pub driver_version: String,
+    /// `driverName` (`radv`, `AMD open-source driver`, `AMD proprietary driver`...).
+    pub driver_name: String,
+    /// `driverInfo` (`Mesa 25.1.0-1ubuntu1` for RADV).
+    pub driver_info: String,
 }
 
 fn hex_id(text: &str) -> Option<u32> {
@@ -164,6 +168,8 @@ pub fn parse_vulkaninfo(text: &str) -> Vec<VkGpu> {
             "deviceName" => g.name = value.to_string(),
             "deviceType" => g.cpu = value.contains("CPU"),
             "driverVersion" => g.driver_version = value.to_string(),
+            "driverName" => g.driver_name = value.to_string(),
+            "driverInfo" => g.driver_info = value.to_string(),
             _ => {}
         }
     }
@@ -246,6 +252,146 @@ pub fn merge_adapters(cards: &[SysCard], vulkan: &[VkGpu], lspci: &[Adapter], sm
         let a = Adapter { name, vendor_id: c.vendor_id, device_id: c.device_id, vram_mb };
         if !out.contains(&a) {
             out.push(a);
+        }
+    }
+    out
+}
+
+/// The card the PC analysis describes: a Radeon over any other card, then the one with the most VRAM
+/// (the first of equals), as Windows' `pcinfo` ranks DXGI's adapters and `gpu::amd_adapter` picks.
+pub fn main_adapter(adapters: &[Adapter]) -> Option<&Adapter> {
+    let rank = |a: &Adapter| (a.vendor_id == VENDOR_AMD, a.vram_mb);
+    adapters.iter().fold(None, |best: Option<&Adapter>, a| match best {
+        Some(b) if rank(b) >= rank(a) => Some(b),
+        _ => Some(a),
+    })
+}
+
+/// The Vulkan driver of `card`: the hardware card with its ids, else the first of its maker.
+pub fn vulkan_of<'a>(vulkan: &'a [VkGpu], card: &Adapter) -> Option<&'a VkGpu> {
+    let hardware = || vulkan.iter().filter(|g| !g.cpu && g.vendor_id == card.vendor_id);
+    hardware().find(|g| g.device_id == card.device_id).or_else(|| hardware().next())
+}
+
+// ---- Graphics driver (Linux: Mesa's RADV where Windows has AMD Software: Adrenalin Edition) --------
+
+/// A Mesa from 2025 on, as the Windows rule asks for a driver from 2025 on (25.0 is also the first
+/// Mesa whose RADV drives the RX 9000 cards).
+pub const MESA_MINIMUM: (u32, u32) = (25, 0);
+
+/// What the PC analysis shows as the driver on Linux: `radv (Mesa 25.1.0-1ubuntu1)` for Mesa's RADV
+/// (named by `driverName`, the card's `(RADV ...)` name or a `Mesa` driver info), else the driver's own
+/// name and info (`AMD open-source driver (2025.Q2.1 (LLPC))`), else its version alone.
+pub fn linux_driver_text(g: &VkGpu) -> String {
+    let radv = g.driver_name.eq_ignore_ascii_case("radv") || g.name.contains("RADV") || g.driver_info.starts_with("Mesa");
+    if radv {
+        let info = if g.driver_info.contains("Mesa ") { g.driver_info.clone() } else { format!("Mesa {}", g.driver_version) };
+        return format!("radv ({})", info.trim());
+    }
+    match (g.driver_name.is_empty(), g.driver_info.is_empty()) {
+        (false, false) => format!("{} ({})", g.driver_name, g.driver_info),
+        (false, true) => format!("{} {}", g.driver_name, g.driver_version).trim().to_string(),
+        _ => g.driver_version.trim().to_string(),
+    }
+}
+
+/// `... Mesa 25.1.0-1ubuntu1 ...` / `Mesa 25.2.0-devel (git-1a2b3c)` -> (25, 1) / (25, 2).
+pub fn mesa_version(text: &str) -> Option<(u32, u32)> {
+    let rest = &text[text.find("Mesa ")? + 5..];
+    let mut parts = rest.split(|c: char| !c.is_ascii_digit());
+    Some((parts.next()?.parse().ok()?, parts.next()?.parse().ok()?))
+}
+
+fn is_radv_text(text: &str) -> bool {
+    text.trim_start().to_ascii_lowercase().starts_with("radv")
+}
+
+/// The driver line's verdict on Linux, from the Radeon's [`linux_driver_text`]: `Some(true)` for RADV
+/// from [`MESA_MINIMUM`] on; `Some(false)` for an older Mesa or another Vulkan driver (AMDVLK, AMD's
+/// proprietary one: the game's Direct3D 12 runs on vkd3d-proton, made and tested on RADV); `None`
+/// when it is not known (no `vulkaninfo`, an unreadable version).
+pub fn linux_driver_ok(text: &str) -> Option<bool> {
+    let t = text.trim();
+    if t.is_empty() {
+        return None;
+    }
+    if is_radv_text(t) {
+        return mesa_version(t).map(|v| v >= MESA_MINIMUM);
+    }
+    Some(false)
+}
+
+/// The driver line's how-to-fix text key on Linux: a newer Mesa, or Mesa's RADV instead of another driver.
+pub fn linux_driver_fix(text: &str) -> &'static str {
+    if text.trim().is_empty() || is_radv_text(text) {
+        "fix.driver.mesa"
+    } else {
+        "fix.driver.radv"
+    }
+}
+
+// ---- AMD only (V2.8) ----------------------------------------------------------------------------
+
+/// The AMD-only notice (V2.8 ends with exit code 25 on a PC without an AMD card), Spanish then English.
+pub const AMD_ONLY_TEXT: &str = "VIctory Bogdy solo es compatible con tarjetas gráficas AMD.\n\
+     VIctory Bogdy is only compatible with AMD graphics cards.";
+
+/// Whether the PC's cards were read and none is AMD's. On Linux the launcher refuses a V2.8 start
+/// then, as the engine does on Windows (exit code 25): under Proton the engine may not see the
+/// maker, since DXVK can report another maker's card as an AMD one. Nothing read: not refused.
+pub fn not_amd(adapters: &[Adapter]) -> bool {
+    !adapters.is_empty() && adapters.iter().all(|a| a.vendor_id != VENDOR_AMD)
+}
+
+// ---- Microsoft's shader compiler (play.sh needs it once) ------------------------------------------
+
+/// The D3DCompiler_47 `linux/play.sh` accepts: `compiler_sha` of the package's `linux/common.sh`
+/// (V2.4 to V2.8, from the Windows SDK). `linux/setup.sh --install-compiler` fetches exactly it.
+pub const COMPILER_SHA256: &str = "3e56c1a0867aa04cbca948b3664fcac5d51275865cd044a45a3fd6ce636ee914";
+
+/// The Proton prefix `linux/play.sh` uses: `VICTORY_LINUX_PREFIX`, else `<private>/proton` (the
+/// launcher gives the script `VICTORY_LINUX_DATA=<private>`, see [`play_env`]).
+pub fn proton_prefix(env: Lookup, private: &Path) -> PathBuf {
+    absolute(env, "VICTORY_LINUX_PREFIX").unwrap_or_else(|| private.join("proton"))
+}
+
+/// Where `linux/play.sh` looks for the compiler (`have_compiler`): beside the program, then in the
+/// prefix's system32 (under `pfx/drive_c` when the prefix has that folder, as umu-launcher makes it).
+pub fn compiler_places(version_dir: &Path, prefix: &Path, prefix_has_pfx: bool) -> [PathBuf; 2] {
+    let drive_c = if prefix_has_pfx { prefix.join("pfx").join("drive_c") } else { prefix.join("drive_c") };
+    [version_dir.join("d3dcompiler_47.dll"), drive_c.join("windows").join("system32").join("d3dcompiler_47.dll")]
+}
+
+/// The package's own installer of the compiler, when it has one.
+pub fn setup_script(version_dir: &Path) -> Option<PathBuf> {
+    Some(version_dir.join("linux").join("setup.sh")).filter(|p| p.is_file())
+}
+
+/// The line of `setup.sh`'s output that says why it stopped (its last line that says something).
+pub fn setup_failure(stderr: &str, stdout: &str) -> String {
+    let last = |t: &str| t.lines().map(str::trim).rfind(|l| !l.is_empty()).map(str::to_string);
+    last(stderr).or_else(|| last(stdout)).unwrap_or_else(|| "no message".into())
+}
+
+// ---- AppImage --------------------------------------------------------------------------------
+
+/// What a program started by a launcher that runs from an AppImage must not inherit: the AppImage's
+/// own variables, and each entry of a variable (`LD_LIBRARY_PATH`, `PATH`, `XDG_DATA_DIRS`,
+/// `GDK_PIXBUF_MODULE_FILE`...) inside its mount (`APPDIR`), which goes away with the launcher and
+/// whose libraries are not the system's. `(name, Some(value))`: set to that; `(name, None)`: removed.
+/// Not from an AppImage (no absolute `APPDIR`): nothing.
+pub fn appimage_env_fix(vars: &[(String, String)]) -> Vec<(String, Option<String>)> {
+    let Some(appdir) = vars.iter().find(|(k, _)| k == "APPDIR").map(|(_, v)| v.trim_end_matches('/').to_string()).filter(|v| v.starts_with('/') && v.len() > 1) else {
+        return Vec::new();
+    };
+    let inside = |p: &str| p == appdir || p.starts_with(&format!("{appdir}/"));
+    let mut out = Vec::new();
+    for (k, v) in vars {
+        if matches!(k.as_str(), "APPDIR" | "APPIMAGE" | "ARGV0" | "OWD") {
+            out.push((k.clone(), None));
+        } else if v.contains(&appdir) {
+            let kept: Vec<&str> = v.split(':').filter(|p| !p.is_empty() && !inside(p)).collect();
+            out.push((k.clone(), (!kept.is_empty()).then(|| kept.join(":"))));
         }
     }
     out
@@ -402,7 +548,7 @@ mod tests {
         assert_eq!(choose_proton(&[ge("Boxtron")], None), None);
     }
 
-    const VK: &str = "Devices:\n========\nGPU0:\n\tapiVersion         = 1.4.311\n\tdriverVersion      = 25.1.0\n\tvendorID           = 0x1002\n\tdeviceID           = 0x7590\n\tdeviceType         = PHYSICAL_DEVICE_TYPE_DISCRETE_GPU\n\tdeviceName         = AMD Radeon RX 9060 XT (RADV GFX1200)\nGPU1:\n\tvendorID           = 0x10005\n\tdeviceID           = 0x0000\n\tdeviceType         = PHYSICAL_DEVICE_TYPE_CPU\n\tdeviceName         = llvmpipe (LLVM 19.1.1, 256 bits)\n";
+    const VK: &str = "Devices:\n========\nGPU0:\n\tapiVersion         = 1.4.311\n\tdriverVersion      = 25.1.0\n\tvendorID           = 0x1002\n\tdeviceID           = 0x7590\n\tdeviceType         = PHYSICAL_DEVICE_TYPE_DISCRETE_GPU\n\tdeviceName         = AMD Radeon RX 9060 XT (RADV GFX1200)\n\tdriverID           = DRIVER_ID_MESA_RADV\n\tdriverName         = radv\n\tdriverInfo         = Mesa 25.1.0-1ubuntu1\nGPU1:\n\tvendorID           = 0x10005\n\tdeviceID           = 0x0000\n\tdeviceType         = PHYSICAL_DEVICE_TYPE_CPU\n\tdeviceName         = llvmpipe (LLVM 19.1.1, 256 bits)\n";
 
     #[test]
     fn should_read_vulkaninfo() {
@@ -457,6 +603,112 @@ mod tests {
         // Without any tool the card is still listed, by its ids.
         let a = merge_adapters(&cards[..1], &[], &[], &[]);
         assert_eq!(a[0].name, "GPU 1002:7590");
+    }
+
+    fn ad(name: &str, vendor_id: u32, device_id: u32, vram_mb: u64) -> Adapter {
+        Adapter { name: name.into(), vendor_id, device_id, vram_mb }
+    }
+
+    #[test]
+    fn should_describe_the_radeon_first_as_windows_does() {
+        // A hybrid laptop: the bigger NVIDIA card is not the one described; the discrete Radeon is.
+        let list = [ad("NVIDIA GeForce RTX 4070", 0x10de, 0x2786, 8192), ad("AMD Radeon 780M", 0x1002, 0x15bf, 512), ad("AMD Radeon RX 7600M", 0x1002, 0x7480, 8176)];
+        assert_eq!(main_adapter(&list).map(|a| a.name.as_str()), Some("AMD Radeon RX 7600M"));
+        assert_eq!(main_adapter(&list), crate::gpu::amd_adapter(&list), "the same card as the Windows rule");
+        // No Radeon: the card with the most VRAM; equals: the first.
+        let other = [ad("Intel Arc A770", 0x8086, 0x56a0, 16384), ad("Intel Arc A750", 0x8086, 0x56a1, 16384)];
+        assert_eq!(main_adapter(&other).map(|a| a.name.as_str()), Some("Intel Arc A770"));
+        assert_eq!(main_adapter(&[]), None);
+    }
+
+    #[test]
+    fn should_find_the_vulkan_driver_of_the_card() {
+        let vk = parse_vulkaninfo(VK);
+        let card = ad("x", 0x1002, 0x7590, 16384);
+        assert_eq!(vulkan_of(&vk, &card).map(|g| g.device_id), Some(0x7590));
+        // Other ids of the same maker: its first hardware card; software renderers never.
+        assert_eq!(vulkan_of(&vk, &ad("x", 0x1002, 0x1, 0)).map(|g| g.device_id), Some(0x7590));
+        assert_eq!(vulkan_of(&vk, &ad("x", 0x10005, 0, 0)), None);
+    }
+
+    #[test]
+    fn should_judge_the_linux_driver_by_mesa_not_adrenalin() {
+        let vk = parse_vulkaninfo(VK);
+        assert_eq!((vk[0].driver_name.as_str(), vk[0].driver_info.as_str()), ("radv", "Mesa 25.1.0-1ubuntu1"));
+        let text = linux_driver_text(&vk[0]);
+        assert_eq!(text, "radv (Mesa 25.1.0-1ubuntu1)");
+        assert_eq!((linux_driver_ok(&text), linux_driver_fix(&text)), (Some(true), "fix.driver.mesa"));
+        // A Mesa from before 2025: old, update Mesa.
+        let old = VkGpu { name: "AMD Radeon RX 6600 (RADV NAVI23)".into(), driver_version: "23.2.1".into(), ..Default::default() };
+        let t = linux_driver_text(&old);
+        assert_eq!(t, "radv (Mesa 23.2.1)");
+        assert_eq!((linux_driver_ok(&t), linux_driver_fix(&t)), (Some(false), "fix.driver.mesa"));
+        assert_eq!(linux_driver_ok("radv (Mesa 25.2.0-devel (git-1a2b3c))"), Some(true));
+        assert_eq!(linux_driver_ok("radv (Mesa 24.3.4)"), Some(false));
+        assert_eq!(linux_driver_ok("radv (Mesa unknown)"), None);
+        // Another Vulkan driver for the Radeon: use RADV.
+        let amdvlk = VkGpu { driver_name: "AMD open-source driver".into(), driver_info: "2025.Q2.1 (LLPC)".into(), driver_version: "2.0.341".into(), ..Default::default() };
+        let t = linux_driver_text(&amdvlk);
+        assert_eq!(t, "AMD open-source driver (2025.Q2.1 (LLPC))");
+        assert_eq!((linux_driver_ok(&t), linux_driver_fix(&t)), (Some(false), "fix.driver.radv"));
+        // Nothing read: not known, never an Adrenalin text.
+        assert_eq!(linux_driver_ok(""), None);
+        assert_eq!(mesa_version("Mesa 25.0.7"), Some((25, 0)));
+        assert_eq!(mesa_version("25.0.7"), None);
+    }
+
+    #[test]
+    fn should_refuse_only_a_pc_whose_cards_are_all_another_makers() {
+        assert!(not_amd(&[ad("NVIDIA GeForce RTX 3070", 0x10de, 0x2484, 8192)]));
+        assert!(not_amd(&[ad("Intel Arc A770", 0x8086, 0x56a0, 16384), ad("NVIDIA", 0x10de, 1, 8192)]));
+        // A hybrid PC keeps its Radeon (the engine runs on it); nothing read is not a refusal.
+        assert!(!not_amd(&[ad("NVIDIA", 0x10de, 1, 8192), ad("AMD Radeon 780M", 0x1002, 0x15bf, 512)]));
+        assert!(!not_amd(&[]));
+        assert_eq!(AMD_ONLY_TEXT, "VIctory Bogdy solo es compatible con tarjetas gráficas AMD.\nVIctory Bogdy is only compatible with AMD graphics cards.");
+        for word in ["nvidia", "suspect", "http"] {
+            assert!(!AMD_ONLY_TEXT.to_lowercase().contains(word), "no other project in the AMD-only notice: {word}");
+        }
+    }
+
+    #[test]
+    fn should_look_for_the_compiler_where_play_sh_does() {
+        let e = env_of(&[]);
+        let prefix = proton_prefix(&e, Path::new("/d/VIctoryBogdy"));
+        assert_eq!(prefix, PathBuf::from("/d/VIctoryBogdy/proton"));
+        assert_eq!(proton_prefix(&env_of(&[("VICTORY_LINUX_PREFIX", "/p")]), Path::new("/d")), PathBuf::from("/p"));
+        assert_eq!(proton_prefix(&env_of(&[("VICTORY_LINUX_PREFIX", "rel")]), Path::new("/d")), PathBuf::from("/d/proton"));
+        let [beside, umu] = compiler_places(Path::new("/v"), &prefix, true);
+        assert_eq!(beside, PathBuf::from("/v/d3dcompiler_47.dll"));
+        assert_eq!(umu, PathBuf::from("/d/VIctoryBogdy/proton/pfx/drive_c/windows/system32/d3dcompiler_47.dll"));
+        let [_, plain] = compiler_places(Path::new("/v"), &prefix, false);
+        assert_eq!(plain, PathBuf::from("/d/VIctoryBogdy/proton/drive_c/windows/system32/d3dcompiler_47.dll"));
+        assert_eq!(COMPILER_SHA256.len(), 64);
+        assert_eq!(setup_failure("x\nVIctory Bogdy: Install cabextract.\n\n", "ok"), "VIctory Bogdy: Install cabextract.");
+        assert_eq!(setup_failure("", "Installed /v/d3dcompiler_47.dll\n"), "Installed /v/d3dcompiler_47.dll");
+        assert_eq!(setup_failure("", ""), "no message");
+    }
+
+    #[test]
+    fn should_leave_the_appimage_out_of_what_it_starts() {
+        let v = |pairs: &[(&str, &str)]| pairs.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect::<Vec<_>>();
+        let vars = v(&[
+            ("APPDIR", "/tmp/.mount_VIctoXy/"),
+            ("APPIMAGE", "/home/ana/Apps/VIctory.AppImage"),
+            ("LD_LIBRARY_PATH", "/tmp/.mount_VIctoXy/usr/lib:/opt/rocm/lib"),
+            ("PATH", "/tmp/.mount_VIctoXy/usr/bin:/usr/local/bin:/usr/bin"),
+            ("GDK_PIXBUF_MODULE_FILE", "/tmp/.mount_VIctoXy/usr/lib/loaders.cache"),
+            ("HOME", "/home/ana"),
+        ]);
+        let fix = appimage_env_fix(&vars);
+        let get = |k: &str| fix.iter().find(|(n, _)| n == k).map(|(_, v)| v.clone());
+        assert_eq!(get("APPDIR"), Some(None));
+        assert_eq!(get("APPIMAGE"), Some(None));
+        assert_eq!(get("LD_LIBRARY_PATH"), Some(Some("/opt/rocm/lib".into())));
+        assert_eq!(get("PATH"), Some(Some("/usr/local/bin:/usr/bin".into())));
+        assert_eq!(get("GDK_PIXBUF_MODULE_FILE"), Some(None));
+        assert_eq!(get("HOME"), None, "untouched");
+        // Not from an AppImage: nothing changes.
+        assert!(appimage_env_fix(&v(&[("PATH", "/usr/bin"), ("APPDIR", "relative")])).is_empty());
     }
 
     #[test]

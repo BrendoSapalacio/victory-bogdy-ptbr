@@ -97,7 +97,7 @@ pub struct GpuSupport {
 
 /// The Radeon with the most VRAM (else the card with the most), as the Play page names it.
 pub fn gpu_support() -> Option<GpuSupport> {
-    let a = gpus().adapters.iter().max_by_key(|a| (a.vendor_id == crate::gpu::VENDOR_AMD, a.vram_mb))?;
+    let a = platform::main_adapter(&gpus().adapters)?;
     Some(GpuSupport { name: a.name.clone(), vendor: a.vendor_id, mesh_shaders: None })
 }
 
@@ -148,12 +148,15 @@ pub fn read() -> PcInfo {
     let cpuinfo = slurp(Path::new("/proc/cpuinfo")).unwrap_or_default();
     let (cores, threads) = platform::parse_cpu_counts(&cpuinfo);
     let mut info = PcInfo { cpu: platform::parse_cpu_name(&cpuinfo).unwrap_or_default(), cores, threads, ..Default::default() };
-    if let Some(a) = gpus().adapters.iter().max_by_key(|a| a.vram_mb) {
+    // The Radeon over any other card, as on Windows; its Vulkan driver is the driver line (Mesa's
+    // RADV and its version, judged by `advice` with the Linux rule, never the Adrenalin one).
+    if let Some(a) = platform::main_adapter(&gpus().adapters) {
         info.gpu.clone_from(&a.name);
         info.gpu_vendor = a.vendor_id;
         info.vram_mb = a.vram_mb;
+        info.driver = platform::vulkan_of(&gpus().vulkan, a).map(platform::linux_driver_text).unwrap_or_default();
     }
-    info.driver = driver_identity();
+    info.linux = true;
     info.ram_mb = slurp(Path::new("/proc/meminfo")).and_then(|t| platform::parse_meminfo(&t)).map_or(0, |m| m.0);
     if let Some((w, h, hz)) = platform::parse_xrandr_mode(&output_of("xrandr", &["--current"])) {
         (info.width, info.height, info.refresh) = (w, h, hz);

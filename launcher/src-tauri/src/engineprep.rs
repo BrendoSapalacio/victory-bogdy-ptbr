@@ -211,9 +211,12 @@ fn run_script(tag: &str, version_dir: &Path, script: &Path, exe: &Path, mode: &s
     std::fs::create_dir_all(logs).map_err(|e| fail(e.to_string(), Vec::new()))?;
     #[cfg(launcher_windows)]
     let mut cmd = {
+        // V3.0: the scripts (and the game they start) find the PowerShell 7 this one resolved, portable or not.
+        let pwsh_env = crate::deps::pwsh_child_env(&shell, std::env::var_os("PATH"));
         let mut cmd = std::process::Command::new(shell);
         // The same engine environment PLAY sets (launcher switches, frame generator, memory).
         cmd.envs(env.iter().map(|(k, v)| (k.as_str(), v.as_str())));
+        cmd.envs(pwsh_env);
         let private = std::env::var_os("LOCALAPPDATA").map(|d| PathBuf::from(d).join("VIctoryBogdy"));
         let own_cache = private.map_or_else(Vec::new, |p| crate::cachesize::cache_args(&p, &text));
         cmd.args(script_args(script, exe, logs, mode, &text))
@@ -229,6 +232,7 @@ fn run_script(tag: &str, version_dir: &Path, script: &Path, exe: &Path, mode: &s
         let play = crate::platform::play_script(version_dir).ok_or_else(|| fail("this version has no Linux start (linux/play.sh): use a V2.4 package or newer".into(), Vec::new()))?;
         // The comparison set and the program's path are the Windows script's arguments; play.sh has its own.
         let _ = (exe, mode, &text);
+        crate::linux_amd_only(tag).map_err(|e| fail(e, Vec::new()))?;
         let config = crate::read_config();
         let private = crate::private_dir().map_err(|e| fail(e, Vec::new()))?;
         let mut cmd = crate::linux::start_command(shell, &play, version_dir, &config.game_dir, None, true, false, &private, logs, crate::proton_pick(&config).as_ref().map(|p| p.path.as_path()));

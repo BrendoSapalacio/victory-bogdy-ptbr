@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! VIctory Bogdy launcher: lists the project's releases (on its web, see [`project`]), installs one
 //! after checking its SHA-256 against the catalog's pin and its build
-//! manifest, keeps the F1 menu's settings file, and starts the release's own
+//! manifest, keeps the F10 menu's settings file, and starts the release's own
 //! PowerShell launcher. It never ships or downloads game files.
 //!
 //! Linux (experimental): the same launcher starts the package's `linux/play.sh` under Proton; the
@@ -17,6 +17,7 @@ use tauri::{AppHandle, Emitter};
 
 mod advice;
 mod catalog;
+mod deps;
 mod memory;
 mod mobile;
 #[cfg(launcher_windows)]
@@ -42,9 +43,12 @@ mod cachesize;
 mod elevate;
 mod engineprep;
 mod f10;
+mod gamesettings;
 mod gpu;
 mod levels;
 mod preplay;
+mod ps5;
+mod controls;
 mod menus;
 mod menuremote;
 mod project;
@@ -59,7 +63,8 @@ const WEB: &str = project::WEB;
 const USER_AGENT: &str = "VIctoryBogdyLauncher/0.1";
 const LAUNCHER_VERSION: &str = env!("CARGO_PKG_VERSION");
 
-/// The F1 menu's keys and values, exactly as `scripts/PLAY_AMD.ps1` accepts them.
+/// LEGACY (versions before V2.2, `amd-settings.txt`): the old in-game menu's keys and values, exactly as
+/// `scripts/PLAY_AMD.ps1` accepts them. A version with a settings schema never uses it ([`gamesettings`]).
 const MENU_ALLOWED: &[(&str, &[&str])] = &[
     ("VICTORY_MENU_PICTURE", &["series-s-fsr", "series-s", "1080p-to-1440p", "native-1440p", "series-x", "1080p-fsr"]),
     ("VICTORY_MENU_FSR_QUALITY", &["quality", "balanced", "performance"]),
@@ -74,7 +79,7 @@ const MENU_ALLOWED: &[(&str, &[&str])] = &[
     ("VICTORY_IME_ENGLISH", &["", "1"]),
     ("VICTORY_DISCORD_PRESENCE", &["", "0"]),
     ("VICTORY_ANISOTROPY", &["", "16", "title"]),
-    // Mouse camera, and which key or pad button is each face button (F1's own lines).
+    // Mouse camera, and which key or pad button is each face button (F10's own lines).
     ("VICTORY_MOUSE_SENSITIVITY", &["0.5", "1", "1.5", "2", "3"]),
     ("VICTORY_MOUSE_INVERT_Y", &["0", "1"]),
     ("VICTORY_KEY_A", &["", "32", "69", "70"]),
@@ -99,7 +104,7 @@ fn version_table() -> Option<settings::Table> {
 }
 
 /// What the settings page offers: the chosen version's table, else the launcher's own; nothing
-/// for a version that keeps all of them in its F1 menu (its start never reads the settings file).
+/// for a version that keeps all of them in its F10 menu (its start never reads the settings file).
 fn shown_table() -> settings::Table {
     if shown_facts(&read_config()).is_some_and(|f| f.settings_in_game) {
         return settings::Table::new();
@@ -115,18 +120,16 @@ struct ScriptFacts {
     /// It hands the Play page's frame generator, HDR and picture quality to the engine
     /// (`VICTORY_LAUNCHER_SWITCHES`, V1.8 on); earlier scripts clear them.
     launcher_switches: bool,
-    /// Its settings (picture, FSR, mouse, keys...) live only in the game's F1 menu: a
+    /// Its settings (picture, FSR, mouse, keys...) live only in the game's F10 menu: a
     /// self-contained script without a `$menuAllowed` table never reads `amd-settings.txt`.
     settings_in_game: bool,
-    /// The texture room / VRAM reserve arguments are only declared (accepted for the launcher's
-    /// sake) and never used: their sliders would do nothing.
+    /// The texture room argument is only declared (accepted for the launcher's sake) and never
+    /// used: its slider would do nothing.
     texture_room_unused: bool,
-    texture_reserve_unused: bool,
     /// It takes `GPU_VENDOR` (engine V2.0 on): a start tells it "AMD"; with an earlier one the
     /// page stays as launcher 1.3.0's.
     gpu_vendor: bool,
     vehicle_auto_center: bool,
-    amd_nitidez: bool,
     /// V2.3 on: its engine and scripts take `VICTORY_PICTURE_MODE` (Xbox Series S / X with their
     /// picture); V2.2 reads only the console from it, so its picture list stays hidden.
     picture_modes: bool,
@@ -134,7 +137,11 @@ struct ScriptFacts {
     /// F10 menu wins over the picture mode's.
     ultrawide: bool,
     /// V2.4 on: its start takes the game menu options ([`f10`]: `VICTORY_F10_START`, `RESOLUTION`).
+    /// V3.0: also true for a version with a settings schema (its game menu is F10 as well).
     f10: bool,
+    /// V3.0: the version has a settings schema, so `settings.ini` is the one source of the game
+    /// settings ([`gamesettings`]) and the old environment path is not used for it.
+    single_source: bool,
 }
 
 /// Whether a script uses `$var` beyond declaring it (the `param` block names it once).
@@ -163,18 +170,39 @@ fn script_facts(own: bool, script: &str) -> ScriptFacts {
         launcher_switches,
         settings_in_game: own && !script.contains("$menuAllowed"),
         texture_room_unused: own && !script_uses(script, "$TextureRoomPercent"),
-        // V2.2 on only names it to say it has no effect.
-        texture_reserve_unused: own && (!script_uses(script, "$TextureTargetReserveMB") || script.contains("$noEffect.Add(\"-TextureTargetReserveMB")),
         gpu_vendor: launcher_switches && (keys.iter().any(|k| k == "GPU_VENDOR") || script.contains("$k -eq 'GPU_VENDOR'")),
         vehicle_auto_center: launcher_switches
             && (keys.iter().any(|k| k == "VEHICLE_AUTO_CENTER") || script.contains("$k -eq 'VEHICLE_AUTO_CENTER'")),
-        // Not where 'detail' reaches no texture setting (V2.2 on).
-        amd_nitidez: launcher_switches && script.contains("$k -eq 'REVERB_BYPASS'") && script_uses(script, "$TextureProfile")
-            && !script.contains("$noEffect.Add(\"-TextureProfile"),
         picture_modes: script.contains("BOGDY-PICTURE-MODES"),
         ultrawide: launcher_switches && script.contains("$k -eq 'ULTRAWIDE'"),
         f10: launcher_switches && script.contains("VICTORY_F10_START"),
+        single_source: false,
     }
+}
+
+/// [`script_facts`] of version `tag`: a version with a settings schema is in single source mode.
+fn facts_for(tag: &str, own: bool, script: &str) -> ScriptFacts {
+    let mut facts = script_facts(own, script);
+    if game_schema(tag).is_some() {
+        facts.single_source = true;
+        facts.f10 = true;
+    }
+    facts
+}
+
+/// The data folder the engine keeps `settings.ini`, the schema copy, `effective.json` and the
+/// request file in (`data\7952987A` of the launcher's private folder; the same on Linux).
+fn game_title_dir() -> Result<PathBuf, String> {
+    Ok(storage::title_dir(&private_dir()?))
+}
+
+/// The settings schema of version `tag` (its package's copy, else the engine's own data folder
+/// one): `Some` means single source mode for that version ([`gamesettings::load_for`]).
+fn game_schema(tag: &str) -> Option<gamesettings::Schema> {
+    if !valid_tag(tag) {
+        return None;
+    }
+    gamesettings::load_for(tag, &version_dir(tag).ok()?, &game_title_dir().ok()?)
 }
 
 /// This PC's graphics adapters, read once.
@@ -202,14 +230,14 @@ impl ScriptFacts {
     /// A profile changes something only where the start reads the settings file or takes the
     /// Play page's switches: on V1.5-V1.7 its keys, texture room and ray tracing are all unused.
     fn profiles_useful(self) -> bool {
-        !self.settings_in_game || self.launcher_switches
+        !self.single_source && (!self.settings_in_game || self.launcher_switches)
     }
 }
 
 /// [`script_facts`] of the version the Play page shows; `None` when none is installed.
 fn shown_facts(config: &Config) -> Option<ScriptFacts> {
     let tag = shown_tag(config)?;
-    start_script(&tag).ok().map(|(dir, script)| script_facts(self_contained(&tag, &dir, &script), &script))
+    start_script(&tag).ok().map(|(dir, script)| facts_for(&tag, self_contained(&tag, &dir, &script), &script))
 }
 
 /// What a save may hold: a value the launcher's table or the chosen version's takes.
@@ -301,6 +329,10 @@ fn engine_cache_dir() -> Result<PathBuf, String> {
     Ok(cachesize::engine_cache_in(&local_app_data()?.join("VIctoryBogdy")))
 }
 
+/// The launcher's switches the engine leaves out of its warm pipeline manifest identity.
+/// (The launcher's version too: telling the engine which launcher it is changes no pipeline.)
+const RUNTIME_ONLY_ENV: [&str; 3] = [ps5::ENV_KEY, controls::ENV_KEY, LAUNCHER_VERSION_ENV];
+
 /// The launcher's preparation mark for `mode`: the mode plus the Play page's choices that change
 /// the engine's warm pipeline manifest identity (HDR, render scale, frame generator, card/RAM
 /// budgets), so changing one of them asks for a new preparation instead of a cold first game.
@@ -312,6 +344,9 @@ fn engine_mark(config: &Config, mode: &str, env: &[(String, String)], driver: &s
     let without_ultrawide = |v: &str| v.split(';').filter(|p| !p.starts_with("ULTRAWIDE=")).collect::<Vec<_>>().join(";");
     let mut env: Vec<String> = env
         .iter()
+        // Switches the engine reads at run time only (RUNTIME_ONLY in its manifest): toggling the PS5
+        // preset or naming the shared bindings file never asks for a new preparation.
+        .filter(|(k, _)| !RUNTIME_ONLY_ENV.contains(&k.as_str()))
         // Of the game menu options only the screen effects are in what a preparation makes.
         .map(|(k, v)| (k, if k == "VICTORY_F10_START" { f10::prepared_part(v) } else { v.clone() }))
         .filter(|(k, v)| !(k.as_str() == "VICTORY_F10_START" && v.is_empty()))
@@ -338,7 +373,12 @@ fn engine_mark(config: &Config, mode: &str, env: &[(String, String)], driver: &s
 fn prepare_identity(config: &Config, dir: &Path, mode: &str) -> (Vec<(String, String)>, String) {
     let tag = dir.file_name().and_then(|n| n.to_str()).unwrap_or_default();
     let env = prepare_env(config, tag, dir);
-    let mark = engine_mark(config, mode, &env, &pcinfo::driver_identity());
+    // V3.0: the settings that shape the prepared pipelines live in settings.ini now, not in the environment.
+    let mut marked = env.clone();
+    if let (Some(schema), Ok(title)) = (game_schema(tag), game_title_dir()) {
+        marked.push(("SETTINGS_INI".to_string(), gamesettings::prepared_part(&schema, &gamesettings::read_ini(&title))));
+    }
+    let mark = engine_mark(config, mode, &marked, &pcinfo::driver_identity());
     (env, mark)
 }
 
@@ -389,6 +429,17 @@ fn should_ask_a_new_preparation_when_the_driver_or_the_engine_environment_change
 }
 
 #[test]
+fn should_not_ask_a_new_preparation_for_the_ps5_preset_or_the_shared_bindings() {
+    let c = Config::default();
+    let env = vec![("VICTORY_LAUNCHER_SWITCHES".to_string(), "HDR=0".to_string())];
+    let base = engine_mark(&c, "normal", &env, "d");
+    let mut with = env.clone();
+    with.push((ps5::ENV_KEY.to_string(), "1".to_string()));
+    with.push((controls::ENV_KEY.to_string(), r"C:\x\VIctoryBogdy\bindings.ini".to_string()));
+    assert_eq!(base, engine_mark(&c, "normal", &with, "d"), "runtime-only in the engine (manifest RUNTIME_ONLY)");
+}
+
+#[test]
 fn v22_cannot_skip_a_missing_preparation() {
     let config = Config { skip_preparation: true, ..Default::default() };
     assert!(engine_prepare_needed(&config, Path::new("v2.2.0-test2"), "normal"));
@@ -436,7 +487,6 @@ pub struct Config {
     selected: String,
     skip_preparation: bool,
     texture_room: u32,
-    texture_reserve_mb: u32,
     /// A named comparison set of the version's own launcher script
     /// (`-Experiment`); empty: none.
     experiment: String,
@@ -453,7 +503,7 @@ pub struct Config {
     /// outputs HDR10 while Windows shows the display in HDR (V1.8's auto).
     hdr_off: bool,
     /// Picture quality of the Play page (launcher 1.3.0): "" or "performance" (AMD FSR upscales, the
-    /// F1 menu's own render size), "quality" (native render size, sharper, slower).
+    /// F10 menu's own render size), "quality" (native render size, sharper, slower).
     quality: String,
     /// Ray tracing starts prepared so far, by version (kept by the launcher,
     /// not by the settings page).
@@ -480,7 +530,9 @@ pub struct Config {
     hdr_on: bool,
     /// Game menu options chosen on the Play page ([`f10`]); a row not here is "as in the game menu".
     f10: BTreeMap<String, String>,
-    amd_profile: String,
+    /// V3.0: the versions whose old choices (preset, ray tracing, frame generator, picture, HDR, game menu
+    /// rows) were carried into `settings.ini` already, once each ([`gamesettings::migration_edits`]).
+    gs_migrated: Vec<String>,
     /// V2.2 on: the card memory target by the card found ([`memory::auto_vram_pct`]); off: `texture_room`.
     /// Stored inverted so a config of an older launcher starts on Auto.
     vram_manual: bool,
@@ -502,6 +554,9 @@ pub struct Config {
     /// The launcher updates itself when a newer stable one is published on the project web. Stored
     /// inverted so a config without the key (an earlier launcher's) has it on.
     auto_update_off: bool,
+    /// "PS5 preset (quality)" (launcher 2.2.0, engine V2.8 on, [`ps5`]): off unless the player turns
+    /// it on; a config without the key (an earlier launcher's) keeps it off.
+    preset_ps5: bool,
 }
 
 /// The switches of the versions from beta.23 a start hands on from the launcher's own
@@ -544,7 +599,7 @@ const DEFAULTS_ROUND: u32 = 1;
 const OWN_DEFAULT_PICTURE: &str = "series-x";
 
 /// The picture a start uses: for a version from beta.23 its own choice (or [`OWN_DEFAULT_PICTURE`]),
-/// for the earlier ones the F1 menu's (or [`DEFAULT_PICTURE`]).
+/// for the earlier ones the F10 menu's (or [`DEFAULT_PICTURE`]).
 fn start_picture(own: bool, own_picture: &str, menu_picture: Option<&str>) -> String {
     if own {
         if own_picture.is_empty() { OWN_DEFAULT_PICTURE } else { own_picture }.to_string()
@@ -553,7 +608,7 @@ fn start_picture(own: bool, own_picture: &str, menu_picture: Option<&str>) -> St
     }
 }
 
-/// Whether a picture is one the launcher knows (the F1 menu's list).
+/// Whether a picture is one the launcher knows (the F10 menu's list).
 fn known_picture(picture: &str) -> bool {
     MENU_ALLOWED.iter().any(|(k, v)| *k == "VICTORY_MENU_PICTURE" && v.contains(&picture))
 }
@@ -567,7 +622,7 @@ fn launcher_picture_mode<'a>(facts: &ScriptFacts, own_picture: &'a str) -> Optio
     Some((own_picture, if own_picture.starts_with("series-s") { "series-s" } else { "series-x" }))
 }
 
-/// Saves the picture chosen for the versions from beta.23 (the earlier ones keep the F1 menu's).
+/// Saves the picture chosen for the versions from beta.23 (the earlier ones keep the F10 menu's).
 #[tauri::command]
 fn set_own_picture(picture: String) -> Result<State, String> {
     // Empty: as the game's own menu says (V2.3).
@@ -613,7 +668,7 @@ fn give_default_picture() -> Result<bool, String> {
     Ok(changed.is_some() && !current.is_empty())
 }
 
-/// A saved set of choices: the picture keys of the F1 menu, texture room and ray tracing, and
+/// A saved set of choices: the picture keys of the F10 menu, texture room and ray tracing, and
 /// (launcher 1.3.0) the Play page's picture quality, frame generator and HDR. Profiles saved by
 /// earlier launchers have none of the last three: empty / `None` leaves the current choice.
 #[derive(Serialize, Deserialize, Default, Clone, Debug, PartialEq)]
@@ -632,12 +687,12 @@ pub struct Profile {
     f10: Option<BTreeMap<String, String>>,
 }
 
-/// The F1 menu keys a profile holds (the picture and texture choices, not the game switches).
+/// The F10 menu keys a profile holds (the picture and texture choices, not the game switches).
 const PROFILE_KEYS: &[&str] = &["VICTORY_MENU_PICTURE", "VICTORY_MENU_FSR_QUALITY", "VICTORY_MENU_FRAMEGEN", "VICTORY_ANISOTROPY"];
 const PROFILES_MAX: usize = 20;
 
 /// The launcher's own profiles: "Calidad", "Rendimiento" and "RT bonito". On a version whose start
-/// takes the Play page's choices (V1.8 on) the F1 keys do nothing, so each also sets the picture
+/// takes the Play page's choices (V1.8 on) the F10 keys do nothing, so each also sets the picture
 /// quality: "Calidad" the native render size, the others AMD FSR's; AMD FSR's frame generator and
 /// HDR as the game decides, in all three.
 fn builtin_profiles() -> Vec<(&'static str, Profile)> {
@@ -699,7 +754,7 @@ const RT_SET: &str = "rt-lite";
 /// pipelines the first run recorded (a run without the set never makes them).
 const RT_PREPARED_STARTS: u32 = 2;
 
-/// The release script's arguments for a picture of the F1 menu (or the launcher).
+/// The release script's arguments for a picture of the F10 menu (or the launcher).
 fn picture_args(picture: &str, script_text: &str) -> Vec<String> {
     let mut args = picture_args_only(picture, script_text);
     // A script that can start without PC FSR when AMD's SDK is missing, instead of stopping.
@@ -730,7 +785,7 @@ fn picture_args_only(picture: &str, script_text: &str) -> Vec<String> {
 /// The environment a start's frame generator choice adds (and the script arguments it takes away):
 /// FSR (or nothing chosen) leaves the game's own menu in charge; Intel XeSS makes its own swap chain
 /// (`BOGDY_XESS_FG`, the DLLs in the version's `xess` folder; the swap chain keeps FSR's generator from running), so the FSR generator's switches go; off
-/// turns the game's frame generation off (the environment wins over the F1 menu's row).
+/// turns the game's frame generation off (the environment wins over the F10 menu's row).
 /// `switches`: the version's start takes the Play page's choices (V1.8 on); an earlier one has no
 /// XeSS, so taking FSR's switches away there would only turn frame generation off.
 fn frame_generator_env(choice: &str, switches: bool, args: &mut Vec<String>) -> Vec<(&'static str, &'static str)> {
@@ -747,7 +802,7 @@ fn frame_generator_env(choice: &str, switches: bool, args: &mut Vec<String>) -> 
 /// The Play page's choices as the start script's `VICTORY_LAUNCHER_SWITCHES` (`KEY=value;...`,
 /// V1.8 on): the start script clears inherited `BOGDY_*`, so only this list reaches the engine.
 /// HDR is always sent: on is the engine's auto (`HDR=1`, HDR10 while Windows shows the display in
-/// HDR), so the switch the launcher shows wins over an `hdr=off` saved in the F1 menu.
+/// HDR), so the switch the launcher shows wins over an `hdr=off` saved in the F10 menu.
 /// V2.2 on (`v22`): HDR is sent only when the player turned it off on the Play page (on leaves the
 /// engine's menu in charge).
 fn launcher_switches(frame_env: &[(&'static str, &'static str)], hdr_off: bool, quality: &str, v22: bool) -> String {
@@ -765,7 +820,7 @@ fn launcher_switches(frame_env: &[(&'static str, &'static str)], hdr_off: bool, 
     parts.join(";")
 }
 
-fn v20_play_options(config: &Config, facts: &ScriptFacts, args: &mut Vec<String>, switches: &mut String) {
+fn v20_play_options(config: &Config, facts: &ScriptFacts, switches: &mut String) {
     if facts.vehicle_auto_center && matches!(config.vehicle_auto_center.as_str(), "on" | "off" | "auto") {
         switches.push_str(";VEHICLE_AUTO_CENTER=");
         switches.push_str(&config.vehicle_auto_center);
@@ -774,10 +829,6 @@ fn v20_play_options(config: &Config, facts: &ScriptFacts, args: &mut Vec<String>
     if facts.ultrawide && matches!(config.ultrawide.as_str(), "on" | "off") {
         switches.push_str(";ULTRAWIDE=");
         switches.push_str(&config.ultrawide);
-    }
-    if facts.amd_nitidez && config.amd_profile == "nitidez" {
-        args.extend(["-TextureProfile".into(), "detail".into()]);
-        switches.push_str(";REVERB_BYPASS=1");
     }
 }
 
@@ -863,9 +914,6 @@ fn read_config() -> Config {
     if c.texture_room == 0 {
         c.texture_room = advice::DEFAULT_TEXTURE_ROOM;
     }
-    if c.texture_reserve_mb == 0 {
-        c.texture_reserve_mb = 3072;
-    }
     // A choice of an earlier launcher the game menu list no longer has (NVIDIA's rows and values
     // went in 2.1.0) is dropped, so saving the page's configuration never trips over it.
     c.f10.retain(|key, value| f10::known(key, value));
@@ -912,19 +960,22 @@ pub struct State {
     /// The card is an RX 9000 on a version with the game menu options: the page offers the switch for
     /// the clean local shadows of the Medium and High levels (Config::clean_local_shadows_off).
     local_shadows_switch: bool,
+    /// The "PS5 preset (quality)" option for the version the page shows ([`ps5::status`]).
+    preset_ps5: ps5::Status,
     /// V2.4 on: the game menu options that work on this card ([`f10::rows`]); empty for an
-    /// earlier version.
+    /// earlier version and for a version with a settings schema ([`State::game_settings`]).
     f10: Vec<f10::Row>,
+    /// V3.0: the version the page shows has a settings schema: the Play page builds its rows from it
+    /// ([`game_settings_schema`]) and `settings.ini` is the one source of the game settings.
+    game_settings: bool,
     /// Whether Windows HDR is on for a display (`None`: not known).
     windows_hdr: Option<bool>,
     /// V2.3 on: the Play page offers the Xbox Series S / X picture modes ([`ScriptFacts::picture_modes`]).
     picture_modes: bool,
-    amd_nitidez_supported: bool,
-    /// Its settings are only in the game's F1 menu: the settings page points there.
+    /// Its settings are only in the game's F10 menu: the settings page points there.
     settings_in_game: bool,
     /// Its start ignores the texture room / VRAM reserve: their sliders are hidden.
     texture_room_unused: bool,
-    texture_reserve_unused: bool,
     /// A profile would change something for it ([`ScriptFacts::profiles_useful`]); else the
     /// Play page hides the profile choice.
     profiles_useful: bool,
@@ -1133,6 +1184,38 @@ fn proton_pick(config: &Config) -> Option<platform::ProtonPick> {
     linux::find_proton(&|k| std::env::var(k).ok(), &config.linux_proton)
 }
 
+/// Linux, V2.8 on: a PC whose cards were all read and none is AMD's does not start (the engine's own
+/// AMD-only text). Windows leaves it to the engine (exit code 25); under Proton the engine may take
+/// another maker's card for an AMD one, so the launcher says it first ([`platform::not_amd`]).
+fn linux_amd_only(tag: &str) -> Result<(), String> {
+    if cfg!(launcher_windows) {
+        return Ok(());
+    }
+    amd_only_refusal(true, tag, gpu_adapters())
+}
+
+fn amd_only_refusal(linux: bool, tag: &str, adapters: &[gpu::Adapter]) -> Result<(), String> {
+    if linux && providers::at_least(tag, (2, 8, 0)) && platform::not_amd(adapters) {
+        Err(platform::AMD_ONLY_TEXT.into())
+    } else {
+        Ok(())
+    }
+}
+
+#[test]
+fn should_refuse_a_linux_v28_start_without_an_amd_card_only() {
+    let card = |vendor_id: u32| gpu::Adapter { name: String::new(), vendor_id, device_id: 1, vram_mb: 8192 };
+    let nvidia = [card(0x10de)];
+    assert_eq!(amd_only_refusal(true, "v2.8.0", &nvidia).unwrap_err(), platform::AMD_ONLY_TEXT);
+    assert!(amd_only_refusal(true, "v2.8.0-test2", &nvidia).is_err());
+    assert!(amd_only_refusal(true, "v2.9.1", &nvidia).is_err());
+    // Older versions, Windows, a Radeon (hybrid too) or no card read: as before.
+    assert!(amd_only_refusal(true, "v2.7.0", &nvidia).is_ok());
+    assert!(amd_only_refusal(false, "v2.8.0", &nvidia).is_ok());
+    assert!(amd_only_refusal(true, "v2.8.0", &[card(0x10de), card(0x1002)]).is_ok());
+    assert!(amd_only_refusal(true, "v2.8.0", &[]).is_ok());
+}
+
 #[cfg(launcher_windows)]
 mod pwsh;
 
@@ -1186,13 +1269,13 @@ fn get_state() -> State {
         vehicle_auto_center_supported: facts.vehicle_auto_center,
         ultrawide_supported: facts.ultrawide,
         local_shadows_switch: facts.f10 && f10_card().rdna4,
-        f10: if facts.f10 { f10::rows(f10_card()) } else { Vec::new() },
+        preset_ps5: ps5::status(config.preset_ps5, &config.selected, card_vram_mb(gpu_adapters())),
+        f10: if facts.f10 && !facts.single_source { f10::rows(f10_card()) } else { Vec::new() },
+        game_settings: facts.single_source,
         windows_hdr: pcinfo::windows_hdr(),
         picture_modes: facts.picture_modes,
-        amd_nitidez_supported: facts.amd_nitidez,
         settings_in_game: facts.settings_in_game,
         texture_room_unused: facts.texture_room_unused,
-        texture_reserve_unused: facts.texture_reserve_unused,
         profiles_useful: facts.profiles_useful(),
         pwsh_ok: pwsh().is_some(),
         versions_path: install_root().map(|p| p.display().to_string()).unwrap_or_default(),
@@ -1230,9 +1313,6 @@ fn save_config(config: Config) -> Result<State, String> {
         return Err(format!("invalid game menu option: {key}"));
     }
     c.hdr_on &= !c.hdr_off;
-    if !matches!(c.amd_profile.as_str(), "" | "nitidez") {
-        return Err("invalid AMD profile".into());
-    }
     if c.experiment.len() > 40 || !c.experiment.chars().all(|ch| ch.is_ascii_alphanumeric() || ch == '-') {
         return Err("invalid test mode".into());
     }
@@ -1240,7 +1320,6 @@ fn save_config(config: Config) -> Result<State, String> {
         return Err("invalid build".into());
     }
     c.texture_room = c.texture_room.clamp(50, 97);
-    c.texture_reserve_mb = c.texture_reserve_mb.min(8192);
     memory::check_mb("kept textures", c.kept_mips_mb, memory::KEPT_MIPS_RANGE)?;
     memory::check_mb("stream budget", c.stream_budget_mb, memory::STREAM_BUDGET_RANGE)?;
     memory::check_mb("streaming RAM", c.inflate_cache_mb, memory::INFLATE_CACHE_RANGE)?;
@@ -1264,12 +1343,13 @@ fn save_config(config: Config) -> Result<State, String> {
     c.profiles = saved.profiles;
     c.defaults_round = saved.defaults_round;
     c.own_picture = saved.own_picture;
+    c.gs_migrated = saved.gs_migrated;
     write_config(&c)?;
     Ok(get_state())
 }
 
-/// The error for a change the chosen version only takes in its own F1 menu (translated by the page).
-const IN_F1_ONLY: &str = "this version takes these settings only in the game's F1 menu";
+/// The error for a change the chosen version only takes in its own F10 menu (translated by the page).
+const IN_GAME_MENU_ONLY: &str = "this version takes these settings only in the game's F10 menu";
 
 fn game_dir_acceptable(dir: &str, saved: &str) -> bool {
     dir.is_empty() || dir == saved || Path::new(dir).is_dir()
@@ -1280,7 +1360,7 @@ fn write_config(c: &Config) -> Result<(), String> {
 }
 
 /// Saves the settings given over the file's: the page sends the one it changed, so a choice
-/// made in the F1 menu since the page was drawn is not written over.
+/// made in the F10 menu since the page was drawn is not written over.
 #[tauri::command]
 fn save_settings(settings: BTreeMap<String, String>) -> Result<State, String> {
     write_settings(&settings)?;
@@ -1288,7 +1368,7 @@ fn save_settings(settings: BTreeMap<String, String>) -> Result<State, String> {
 }
 
 /// Puts `settings` over the file's lines; the others stay, also those this launcher does not
-/// know ([`settings::merged`]). The file is read again here, as the F1 menu may have saved since.
+/// know ([`settings::merged`]). The file is read again here, as the F10 menu may have saved since.
 fn write_settings(settings: &BTreeMap<String, String>) -> Result<(), String> {
     let path = settings_file()?;
     let text = std::fs::read_to_string(&path).unwrap_or_default();
@@ -1320,7 +1400,7 @@ fn apply_profile(id: String) -> Result<State, String> {
     let facts = shown_facts(&c).unwrap_or_default();
     // The page hides profiles then; a call anyway must not report as applied what changed nothing.
     if !facts.profiles_useful() {
-        return Err(IN_F1_ONLY.into());
+        return Err(IN_GAME_MENU_ONLY.into());
     }
     write_settings(&merged_with(&read_settings(), &profile))?;
     c.texture_room = profile.texture_room.clamp(50, 97);
@@ -1759,15 +1839,64 @@ async fn ensure_pwsh() -> Result<bool, String> {
     Ok(false)
 }
 
+/// Said once per launcher session when the player turned down (or Windows refused) the Visual C++ update.
+static VC_OLD_TRIED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
 #[tauri::command]
 async fn repair_runtime(tag: String) -> Result<bool, String> {
     let (dir, _) = start_script(&tag)?;
     ensure_pwsh().await?;
+    // V3.0: a Visual C++ runtime older than the minimum is installed over, once per session and without ever
+    // holding the start (the dependencies panel says what is left).
+    if providers::vc_runtime_old(&dir) && !VC_OLD_TRIED.swap(true, std::sync::atomic::Ordering::Relaxed) {
+        if let Err(e) = providers::install_vc_runtime(&client()?, &dir).await {
+            deps::log(&format!("old Visual C++ not updated: {e}"));
+        }
+    }
     if !providers::runtime_repair_needed(&tag, &dir) {
         return Ok(false);
     }
     providers::install_runtime(&client()?, &tag, &dir).await?;
     Ok(true)
+}
+
+/// The dependencies of this PC and what the launcher does about each (see [`deps`]); nothing is installed here.
+#[tauri::command]
+async fn deps_report(tag: String) -> Result<deps::Report, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let pc = pcinfo::read();
+        let dir = if tag.is_empty() { None } else { start_script(&tag).ok().map(|(d, _)| d) };
+        let report = deps::build_report(&deps::read_facts(&tag, dir.as_deref(), &pc));
+        if let (Ok(folder), Ok(text)) = (launcher_dir(), serde_json::to_string_pretty(&report)) {
+            let _ = write_atomic(&folder.join("deps-report.json"), text.as_bytes());
+        }
+        report
+    })
+    .await
+    .map_err(|e| e.to_string())
+}
+
+/// Installs one dependency the panel marked as installable: "vc" (Visual C++, Linux "compiler": the shader
+/// compiler), "webview2", "pwsh" (the portable PowerShell 7) or "bundled" (the version's own libraries, by SHA-256).
+/// AMD's driver, Lossless Scaling and Media Foundation are never installed from here.
+#[tauri::command]
+async fn deps_install(code: String, tag: String) -> Result<(), String> {
+    let dir = if tag.is_empty() { None } else { start_script(&tag).ok().map(|(d, _)| d) };
+    let base = dir.or_else(|| launcher_dir().ok()).ok_or("no folder to check")?;
+    let result = match code.as_str() {
+        "vc" | "compiler" => providers::install_vc_runtime(&client()?, &base).await,
+        "webview2" => deps::install_webview2(&client()?).await,
+        "pwsh" => ensure_pwsh().await.map(|_| ()),
+        "bundled" => repair_runtime(tag).await.map(|_| ()),
+        _ => Err("unknown dependency".into()),
+    };
+    if let Err(e) = &result {
+        deps::log(&format!("install {code}: {e}"));
+        if deps::looks_offline(e) {
+            return Err(format!("Sin conexión a internet: conéctate una vez para descargarlo / No internet connection: connect once to download it ({e})"));
+        }
+    }
+    result
 }
 
 /// Fetches what a start lacks, when the player says so: "fsr" (AMD's SDK, by the version's own
@@ -2240,6 +2369,9 @@ fn start_background_prepare(app: AppHandle, tag: String) {
             return;
         }
         let emit = |p| drop(app.emit("bg-prepare-progress", p));
+        if controls::engine_takes(&tag) {
+            ensure_shared_bindings();
+        }
         let (env, mark) = prepare_identity(&read_config(), &dir, &mode);
         let result = engineprep::run(&tag, &dir, &mode, &logs, &env, &emit);
         if result.is_ok() {
@@ -2415,8 +2547,32 @@ fn exit_why(code: Option<i32>) -> &'static str {
         Some(0xC000_0017 | 0xC000_012D) => "memory",
         Some(0xC000_0409) => "internal",
         Some(1 | 101) => "error",
+        // V2.8: a Radeon is there but without AMD's driver (also a Ryzen iGPU on "Basic Display").
+        Some(22) => "nodriver",
+        // V2.8: the PC has no AMD card (the engine's own AMD-only refusal), on Windows and Linux.
+        Some(25) => "notamd",
+        // V2.7 on: a processor without x86-64-v3 (the start scripts' own check, code 30).
+        Some(30) => "cpu",
+        // V2.8: the start scripts of two versions in one folder (PLAY_AMD.ps1 / linux/play.sh).
+        Some(32) => "mixed",
         _ => "other",
     }
+}
+
+#[test]
+fn should_explain_the_v28_exit_codes() {
+    assert_eq!(exit_why(Some(25)), "notamd");
+    assert_eq!(exit_why(Some(22)), "nodriver");
+    assert_eq!(exit_why(Some(32)), "mixed");
+    assert_eq!(exit_why(Some(30)), "cpu");
+    // What was there stays as it was.
+    assert_eq!(exit_why(Some(0xC000_0005_u32 as i32)), "crash");
+    assert_eq!(exit_why(Some(1)), "error");
+    assert_eq!(exit_why(Some(26)), "other");
+    assert_eq!(exit_why(None), "other");
+    // An early exit with either code is a failed start (the failure screen says why).
+    assert!(failed_early(Some(25), std::time::Duration::from_secs(2), false));
+    assert!(failed_early(Some(32), std::time::Duration::from_secs(1), false));
 }
 
 /// The last `n` lines of `text` that say something, without the console's colour codes, each
@@ -2620,14 +2776,14 @@ async fn analyse_pc() -> Result<Analysis, String> {
     Ok(Analysis { recommendation: advice::recommend(&pc), checks: advice::system_check(&pc, tables_ok), pc })
 }
 
-/// Applies the recommended preset for this PC: only F1 menu keys, only those the chosen
+/// Applies the recommended preset for this PC: only F10 menu keys, only those the chosen
 /// version takes ([`advice::preset_for`]), and the texture room. Ray tracing stays as it is.
 #[tauri::command]
 async fn apply_recommendation() -> Result<State, String> {
-    // V1.7/V1.8 read neither the F1 keys from the settings file nor the texture room: the preset
+    // V1.7/V1.8 read neither the F10 keys from the settings file nor the texture room: the preset
     // would change nothing, so say so instead of reporting it as applied.
     if shown_facts(&read_config()).is_some_and(|f| f.settings_in_game) {
-        return Err(IN_F1_ONLY.into());
+        return Err(IN_GAME_MENU_ONLY.into());
     }
     let pc = tauri::async_runtime::spawn_blocking(pcinfo::read).await.map_err(|e| e.to_string())?;
     let rec = advice::recommend(&pc);
@@ -2916,7 +3072,7 @@ fn issue_facts() -> issue::Facts {
         driver: pc.as_ref().map(|p| p.driver.clone()).unwrap_or_default(),
         vram_mb: pc.as_ref().map_or(tier.vram_mb, |p| p.vram_mb),
         vram_tier: if tier.tier == "na" { String::new() } else { tier.tier.to_string() },
-        profile: c.amd_profile.clone(),
+        profile: String::new(),
         picture: history.last().map_or_else(|| get("VICTORY_MENU_PICTURE"), |s| s.picture.clone()),
         upscaler: fsr,
         framegen: get("VICTORY_MENU_FRAMEGEN"),
@@ -3052,6 +3208,10 @@ async fn prepare_version(app: AppHandle, tag: String) -> Result<(), String> {
         let logs = runtime_logs_dir()?;
         return tauri::async_runtime::spawn_blocking(move || {
             let emit = |p| drop(app.emit("prepare-progress", p));
+            if controls::engine_takes(&tag) {
+                ensure_shared_bindings();
+            }
+            migrate_game_settings(&tag)?;
             let (env, mark) = prepare_identity(&read_config(), &dir, &mode);
             match engineprep::run(&tag, &dir, &mode, &logs, &env, &emit) {
                 Ok(()) => {
@@ -3305,6 +3465,7 @@ fn start_plan(tag: &str, prepared: Option<bool>, safe: bool) -> Result<StartPlan
         return Err("this version is not installed".into());
     }
     let shell = pwsh().ok_or(RUNNER_MISSING)?;
+    linux_amd_only(&tag)?;
     let script_text = start_source(&dir).map_err(|e| e.to_string())?;
     // Ray tracing preparations counted when they complete (the script's marker), not when started.
     let marker_counts = script_text.contains("prepared-sets.txt");
@@ -3330,7 +3491,7 @@ fn start_plan(tag: &str, prepared: Option<bool>, safe: bool) -> Result<StartPlan
     }
     // V2.2 on: the game's own menu decides the picture unless a V2.3 mode is chosen.
     let picture = if providers::is_v22_or_later(&tag) {
-        launcher_picture_mode(&script_facts(own, &script_text), &config.own_picture).map_or("f10", |(m, _)| m).to_string()
+        launcher_picture_mode(&script_facts(own, &script_text), &config.own_picture).filter(|_| !facts_for(&tag, own, &script_text).single_source).map_or("f10", |(m, _)| m).to_string()
     } else {
         start_picture(own, &config.own_picture, read_settings().get("VICTORY_MENU_PICTURE").map(String::as_str))
     };
@@ -3348,8 +3509,6 @@ fn start_plan(tag: &str, prepared: Option<bool>, safe: bool) -> Result<StartPlan
         "portable".into(),
         "-TextureRoomPercent".into(),
         config.texture_room.clamp(50, 97).to_string(),
-        "-TextureTargetReserveMB".into(),
-        config.texture_reserve_mb.min(8192).to_string(),
         "-NoConsole".into(),
     ];
     // V2.2 on: the engine's own menu picks the picture (and the Xbox console); a V2.3 mode chosen
@@ -3360,15 +3519,30 @@ fn start_plan(tag: &str, prepared: Option<bool>, safe: bool) -> Result<StartPlan
     let (mode, rt_prepare) = prepared_by_launcher(mode_args(&config, &tag, &script_text), prepared.unwrap_or(false));
     args.extend(mode);
     args.extend(cachesize::cache_args(&private_dir()?, &script_text));
+    if controls::engine_takes(&tag) {
+        ensure_shared_bindings();
+    }
+    // V3.0: the launcher's old choices go into settings.ini once, before the first start of a version with a schema.
+    migrate_game_settings(&tag)?;
     let mut engine = engine_env(&config, &tag, &script_text, own, &mut args);
     // After a crash, when the player takes the offer: gentler values for this run only.
-    if safe && script_facts(own, &script_text).f10 {
-        safemode::make_safe(&mut engine);
+    if safe && facts_for(&tag, own, &script_text).f10 {
+        if let Some(schema) = game_schema(&tag) {
+            // V3.0: this session only, by the engine's own FORCE variables; settings.ini stays as it is.
+            engine.extend(gamesettings::safe_force_env(&schema, &safemode::SAFE));
+        } else {
+            safemode::make_safe(&mut engine);
+            // A safe start raises nothing: no PS5 preset for this run (the saved choice stays).
+            ps5::strip(&mut engine);
+        }
     }
     #[cfg(launcher_windows)]
     let mut cmd = {
+        // V3.0: the script and the game find the PowerShell 7 resolved here (the engine's Discord helper looks on PATH).
+        let pwsh_env = deps::pwsh_child_env(&shell, std::env::var_os("PATH"));
         let mut cmd = std::process::Command::new(shell);
         cmd.envs(engine);
+        cmd.envs(pwsh_env);
         cmd.args(&args).current_dir(&dir).env("NoDefaultCurrentDirectoryInExePath", "1");
         cmd
     };
@@ -3424,15 +3598,103 @@ fn start_plan(tag: &str, prepared: Option<bool>, safe: bool) -> Result<StartPlan
     Ok(StartPlan { cmd, tag, rt_prepare, marker_counts, session_mode, picture, script_err })
 }
 
+/// V2.2 on: the player's VRAM/RAM choices ([`memory::plan`]): the switches they add to
+/// `switches` and the environment they set; the texture room argument is adjusted in `args`.
+fn v22_memory(config: &Config, script_text: &str, args: &mut [String], switches: &mut String) -> Vec<(&'static str, String)> {
+    let mut memory_env = Vec::new();
+    let card_mb = card_vram_mb(gpu_adapters());
+    // Auto sends no budget and the unchanged texture room (80), whatever the old slider holds.
+    // By hand the percentage goes once: as the card budget where the script takes one (the room
+    // then stays 80, or the engine would take the percentage of it again), else as the room.
+    let pct = memory::manual_vram_pct(config.vram_manual, config.texture_room);
+    let reach = memory::reach(script_text);
+    let room = pct.filter(|_| !(reach.card_budget && card_mb > 0)).unwrap_or(80);
+    set_texture_room_arg(args, room);
+    // PREPARE takes no arguments from here: the same value by the variable ENV_AMD.ps1 reads.
+    memory_env.push(("VICTORY_TEXTURE_ROOM_PERCENT", room.to_string()));
+    let (extra, env) = memory::plan(reach, card_mb, pct, config.kept_mips_mb, config.stream_budget_mb, config.inflate_cache_mb);
+    for s in extra {
+        switches.push(';');
+        switches.push_str(&s);
+    }
+    memory_env.extend(env);
+    memory_env
+}
+
+/// V3.0, a version with a settings schema ([`gamesettings`]): `settings.ini` holds every game
+/// setting, so none of them goes by the environment any more: no `VICTORY_F10_START`, no PS5 switch,
+/// no `RT=` / `FRAME_GENERATION=2x` / HDR / `UPSCALER_SCALE` / picture mode lock. What stays is
+/// what is not a game setting: the vendor, the vehicle camera, the VRAM/RAM budgets, the shared
+/// bindings, and the `-Console` the picture mode in the file says.
+fn engine_env_single(config: &Config, tag: &str, script_text: &str, own: bool, args: &mut Vec<String>, schema: &gamesettings::Schema, picture_mode: &str) -> Vec<(String, String)> {
+    let facts = script_facts(own, script_text);
+    let mut switches = String::new();
+    // The ultrawide choice of an older launcher is carried into the file when the schema has the row.
+    let mut options = config.clone();
+    if schema.setting("ultrawide").is_some() {
+        options.ultrawide.clear();
+    }
+    v20_play_options(&options, &facts, &mut switches);
+    let mut switches = switches.trim_start_matches(';').to_string();
+    let memory_env = if providers::is_v22_or_later(tag) { v22_memory(config, script_text, args, &mut switches) } else { Vec::new() };
+    for extra in vendor_switches(&facts) {
+        switches.push(';');
+        switches.push_str(&extra);
+    }
+    let switches = switches.trim_start_matches(';').to_string();
+    let mut env = vec![("VICTORY_LAUNCHER_SWITCHES".to_string(), switches), ("VICTORY_NO_AUTO_DEPS".to_string(), "1".to_string())];
+    args.extend(["-Console".to_string(), gamesettings::console_of(picture_mode).to_string()]);
+    env.extend(memory_env.into_iter().map(|(k, v)| (k.to_string(), v)));
+    if let Ok(private) = private_dir() {
+        env.extend(controls::env(tag, &private, cfg!(launcher_windows)));
+    }
+    env
+}
+/// The settings.ini row of the PS5 preset.
+const PS5_KEY: &str = "bogdy_preset";
+
+/// V3.0: `BOGDY_PRESET_PS5` always sent, `1` or `0`, as the file's `bogdy_preset` says (the engine's
+/// strict PS5 check wants it; with one source it only repeats the file, which still decides).
+fn ps5_env_of(file: Option<&str>) -> (String, String) {
+    let on = file.is_some_and(|v| v.trim().eq_ignore_ascii_case("ps5"));
+    (ps5::ENV_KEY.to_string(), if on { "1" } else { "0" }.to_string())
+}
+
 /// The engine environment a V2.2-style start sets (VICTORY_LAUNCHER_SWITCHES, frame generator,
 /// memory), with the start arguments it adjusts. Shared by PLAY and the launcher's preparation, so
 /// PREPARE builds its warm pipeline manifest with the same switches the first game start uses.
+///
+/// Launcher 3.0 also says which launcher it is ([`LAUNCHER_VERSION_ENV`]): an engine from V3.0 on forces
+/// (`VICTORY_FORCE_<KEY>`) the environment choices of a launcher older than 3.0, which writes no settings.ini,
+/// and leaves this one's to the file.
 fn engine_env(config: &Config, tag: &str, script_text: &str, own: bool, args: &mut Vec<String>) -> Vec<(String, String)> {
+    let mut env = engine_env_choices(config, tag, script_text, own, args);
+    env.push(launcher_version_env());
+    env
+}
+
+/// The variable that tells the engine's start scripts this launcher's version (3.0 on).
+const LAUNCHER_VERSION_ENV: &str = "VICTORY_LAUNCHER_VERSION";
+
+/// [`LAUNCHER_VERSION_ENV`] with this launcher's version.
+fn launcher_version_env() -> (String, String) {
+    (LAUNCHER_VERSION_ENV.to_string(), env!("CARGO_PKG_VERSION").to_string())
+}
+
+/// [`engine_env`] without the launcher's version.
+fn engine_env_choices(config: &Config, tag: &str, script_text: &str, own: bool, args: &mut Vec<String>) -> Vec<(String, String)> {
+    // V3.0: a version with a settings schema takes no game setting by the environment.
+    if let Some(schema) = game_schema(tag) {
+        let ini = game_title_dir().map(|d| gamesettings::read_ini(&d)).ok();
+        let picture = ini.as_ref().and_then(|ini| ini.get("picture_mode").map(str::to_string)).unwrap_or_default();
+        let mut env = engine_env_single(config, tag, script_text, own, args, &schema, &picture);
+        env.push(ps5_env_of(ini.as_ref().and_then(|ini| ini.get(PS5_KEY))));
+        return env;
+    }
     let facts = script_facts(own, script_text);
-    let adapters = gpu_adapters();
     let frame_env = frame_generator_env(&config.frame_generator, facts.launcher_switches, args);
     let mut switches = launcher_switches(&frame_env, config.hdr_off, &config.quality, providers::is_v22_or_later(tag));
-    v20_play_options(config, &facts, args, &mut switches);
+    v20_play_options(config, &facts, &mut switches);
     // "Always on" is sent by name: the game menu's own HDR row may say off.
     if providers::is_v22_or_later(tag) && config.hdr_on && !config.hdr_off {
         switches.push_str(";HDR=1");
@@ -3455,25 +3717,7 @@ fn engine_env(config: &Config, tag: &str, script_text: &str, own: bool, args: &m
         switches.push_str(";FRAME_GENERATION=2x");
     }
     // V2.2 on: the player's VRAM/RAM choices, by the names the engine reads ([`memory::plan`]).
-    let mut memory_env = Vec::new();
-    if providers::is_v22_or_later(tag) {
-        let card_mb = card_vram_mb(adapters);
-        // Auto sends no budget and the unchanged texture room (80), whatever the old slider holds.
-        // By hand the percentage goes once: as the card budget where the script takes one (the room
-        // then stays 80, or the engine would take the percentage of it again), else as the room.
-        let pct = memory::manual_vram_pct(config.vram_manual, config.texture_room);
-        let reach = memory::reach(script_text);
-        let room = pct.filter(|_| !(reach.card_budget && card_mb > 0)).unwrap_or(80);
-        set_texture_room_arg(args, room);
-        // PREPARE takes no arguments from here: the same value by the variable ENV_AMD.ps1 reads.
-        memory_env.push(("VICTORY_TEXTURE_ROOM_PERCENT", room.to_string()));
-        let (extra, env) = memory::plan(reach, card_mb, pct, config.kept_mips_mb, config.stream_budget_mb, config.inflate_cache_mb);
-        for s in extra {
-            switches.push(';');
-            switches.push_str(&s);
-        }
-        memory_env.extend(env);
-    }
+    let memory_env = if providers::is_v22_or_later(tag) { v22_memory(config, script_text, args, &mut switches) } else { Vec::new() };
     for extra in vendor_switches(&facts) {
         switches.push(';');
         switches.push_str(&extra);
@@ -3524,7 +3768,115 @@ fn engine_env(config: &Config, tag: &str, script_text: &str, own: bool, args: &m
     env.extend(fixed);
     env.extend(memory_env.into_iter().map(|(k, v)| (k.to_string(), v.to_string())));
     env.extend(f10_start.map(|s| ("VICTORY_F10_START".to_string(), s)));
+    // Launcher 2.2.0: the PS5 preset, one fixed switch, only for an engine that has it (V2.8 on).
+    env.extend(ps5::env(config.preset_ps5, tag).map(|(k, v)| (k.to_string(), v.to_string())));
+    // Launcher 2.2.0: one bindings.ini for every version (V2.8 on), so a remap survives updates.
+    if let Ok(private) = private_dir() {
+        env.extend(controls::env(tag, &private, cfg!(launcher_windows)));
+    }
     env
+}
+
+/// V3.0: once per version with a settings schema, the launcher's old choices (`config.json`) go into
+/// `settings.ini`, only for keys the file still has at `default`; the version is then noted in the
+/// configuration so it never repeats ([`gamesettings::migration_edits`]).
+fn migrate_game_settings(tag: &str) -> Result<(), String> {
+    let Some(schema) = game_schema(tag) else { return Ok(()) };
+    let mut config = read_config();
+    if config.gs_migrated.iter().any(|t| t == tag) {
+        return Ok(());
+    }
+    let dir = game_title_dir()?;
+    let edits = {
+        let legacy = gamesettings::Legacy {
+            preset_ps5: config.preset_ps5,
+            ray_tracing: config.ray_tracing,
+            rt_chosen: config.rt_chosen,
+            frame_generator: &config.frame_generator,
+            own_picture: &config.own_picture,
+            hdr_on: config.hdr_on && !config.hdr_off,
+            hdr_off: config.hdr_off,
+            ultrawide: &config.ultrawide,
+            f10: config.f10.clone(),
+        };
+        gamesettings::migration_edits(&schema, &gamesettings::read_ini(&dir), &legacy)
+    };
+    if !edits.is_empty() {
+        gamesettings::save_ini(&dir.join(gamesettings::INI_FILE), &edits)?;
+    }
+    config.gs_migrated.push(tag.to_string());
+    write_config(&config)
+}
+
+/// What the Play page needs of a version's settings schema: the schema itself (groups, labels,
+/// values) and the rows prepared for this card ([`gamesettings::rows`]). `single_source` false: the
+/// version has none and the page keeps the old controls.
+#[derive(Serialize)]
+pub struct GameSettingsSchema {
+    single_source: bool,
+    schema: Option<gamesettings::Schema>,
+    rows: Vec<gamesettings::Row>,
+    /// Texts missing in one language (should be empty).
+    missing: Vec<String>,
+}
+
+#[tauri::command]
+fn game_settings_schema(tag: String) -> Result<GameSettingsSchema, String> {
+    let Some(schema) = game_schema(&tag) else {
+        return Ok(GameSettingsSchema { single_source: false, schema: None, rows: Vec::new(), missing: Vec::new() });
+    };
+    let rows = gamesettings::rows(&schema, f10_card());
+    let missing = schema.missing_translations();
+    Ok(GameSettingsSchema { single_source: true, schema: Some(schema), rows, missing })
+}
+
+/// The values of version `tag`'s settings: the file's, and what the running game says it uses
+/// (`effective.json`, trusted only while the game runs).
+#[tauri::command(async)]
+fn game_settings_values(tag: String) -> Result<gamesettings::Values, String> {
+    let schema = game_schema(&tag).ok_or("this version has no settings schema")?;
+    Ok(gamesettings::values(&game_title_dir()?, &schema, prepare::game_running()))
+}
+
+/// Changes settings: written to `settings.ini` with the game closed, sent as a request to a running game.
+#[tauri::command(async)]
+fn game_settings_set(tag: String, changes: BTreeMap<String, String>) -> Result<Vec<gamesettings::KeyResult>, String> {
+    let schema = game_schema(&tag).ok_or("this version has no settings schema")?;
+    gamesettings::apply_changes(&game_title_dir()?, &schema, &changes, prepare::game_running(), gamesettings::REQUEST_WAIT)
+}
+
+/// Before a start or a preparation: the shared bindings file takes the newest per-version one the
+/// first time ([`controls::ensure`]), before the engine could write factory keys there.
+fn ensure_shared_bindings() {
+    let Ok(private) = private_dir() else { return };
+    let fallbacks = [local_app_data().map(|l| l.join("bogdy").join(controls::FILE_NAME)).unwrap_or_default()];
+    let _ = controls::ensure(&private, &version_roots(), &fallbacks);
+}
+
+/// The Settings page's "Controls" card: open the shared bindings file (created empty when missing,
+/// the engine fills it at its next start).
+#[tauri::command]
+fn open_bindings(app: AppHandle) -> Result<(), String> {
+    use tauri_plugin_opener::OpenerExt;
+    ensure_shared_bindings();
+    let path = controls::shared_file(&private_dir()?);
+    if !path.exists() {
+        if let Some(parent) = path.parent() {
+            std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+        }
+        std::fs::write(&path, b"").map_err(|e| e.to_string())?;
+    }
+    app.opener().open_path(path.display().to_string(), None::<&str>).map_err(|e| e.to_string())
+}
+
+/// "Restore": a copy of the file is kept (bindings.ini.bak), then the factory keys come back at the
+/// next start. Whether there was a file to restore.
+#[tauri::command]
+fn reset_bindings() -> Result<bool, String> {
+    if prepare::game_running() {
+        return Err("close the game first".into());
+    }
+    Ok(controls::reset(&private_dir()?)?.is_some())
 }
 /// `VICTORY_F10_START` (`key=value;...`) with `key` set to `value`, unless the player's own game
 /// menu options already choose that row.
@@ -3558,7 +3910,7 @@ fn note_rt_start(plan: &StartPlan) -> Result<(), String> {
 #[tauri::command]
 async fn crash_offer(tag: String) -> Option<String> {
     let (dir, script) = start_script(&tag).ok()?;
-    if !script_facts(self_contained(&tag, &dir, &script), &script).f10 {
+    if !facts_for(&tag, self_contained(&tag, &dir, &script), &script).f10 {
         return None;
     }
     let logs = runtime_logs_dir().ok()?;
@@ -3845,8 +4197,6 @@ fn link_url(which: &str) -> Option<String> {
     Some(match which {
         "discord" => DISCORD.to_string(),
         "kofi" => "https://ko-fi.com/K1U42C8FO0".into(),
-        // VIctory Suspect, the sister project for NVIDIA cards (this one runs on AMD only).
-        "suspect" => "https://git.victorybogdy.com/victory-bogdy/victory-suspect".into(),
         "web" => WEB.to_string(),
         "releases" => format!("{WEB}/releases"),
         // Play from a phone: the official pages, and Sunshine's own page on this PC (PIN, login).
@@ -3856,6 +4206,12 @@ fn link_url(which: &str) -> Option<String> {
         "moonlight" => "https://moonlight-stream.org".into(),
         "bogdy-menu" => menuremote::page(),
         "portwatch-mods" => "https://portwatch-vi.xyz/mods/".into(),
+        // V3.0 dependencies panel: official pages only (nothing here installs anything).
+        "amd-drivers" => deps::AMD_DRIVER_PAGE.into(),
+        "webview2" => "https://developer.microsoft.com/microsoft-edge/webview2/".into(),
+        "vcredist" => "https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist".into(),
+        "mediafeature" => "https://support.microsoft.com/windows/media-feature-pack-for-windows-n".into(),
+        "lossless" => "https://store.steampowered.com/app/993090/Lossless_Scaling/".into(),
         _ => return None,
     })
 }
@@ -3902,10 +4258,11 @@ mod link_tests {
     #[test]
     fn kofi_opens_the_donation_page_over_https() {
         assert_eq!(link_url("kofi").as_deref(), Some("https://ko-fi.com/K1U42C8FO0"));
-        assert_eq!(link_url("suspect").as_deref(), Some("https://git.victorybogdy.com/victory-bogdy/victory-suspect"));
         assert_eq!(link_url("discord").as_deref(), Some(super::DISCORD));
+        // VIctory Bogdy is AMD only: the page has no link to another project.
+        assert_eq!(link_url("suspect"), None);
         // Every address the page can open is https, and the code site named is only the project's own.
-        for name in ["discord", "kofi", "suspect", "web", "releases", "sunshine", "sunshine-gamepad", "moonlight", "portwatch-mods"] {
+        for name in ["discord", "kofi", "web", "releases", "sunshine", "sunshine-gamepad", "moonlight", "portwatch-mods", "amd-drivers", "webview2", "vcredist", "mediafeature", "lossless"] {
             let url = link_url(name).unwrap();
             assert!(url.starts_with("https://"), "{name}: {url}");
             if url.contains("victorybogdy.com") {
@@ -4138,10 +4495,8 @@ impl Web {
 /// A newer launcher on the releases page (tags `launcher-vX.Y.Z`), if any. Offline or any error: none.
 #[tauri::command]
 async fn launcher_update() -> Result<Option<String>, String> {
-    // The launcher's release file is the Windows program: Linux builds are updated by hand.
-    if cfg!(not(launcher_windows)) {
-        return Ok(None);
-    }
+    // Linux (2.2.0 on): a release that carries this build's own file ([`selfupdate::current`]); one
+    // without it (every launcher release before 2.2.0) offers nothing here.
     // A catalogue outage must not block the pinned engine installer.
     let Ok(list) = Web::project().releases().await else { return Ok(None) };
     Ok(newest_launcher(&list).map(|update| update.version))
@@ -4160,10 +4515,10 @@ struct LauncherUpdate<'a> {
 
 /// Bind both downloads to one stable, canonical release in this repository.
 fn newest_launcher(list: &[GhRelease]) -> Option<LauncherUpdate<'_>> {
-    newest_launcher_at(list, &|tag, name| project::asset_url(tag, name))
+    newest_launcher_at(list, &|tag, name| project::asset_url(tag, name), selfupdate::current())
 }
 
-fn newest_launcher_at<'a>(list: &'a [GhRelease], asset_url: &dyn Fn(&str, &str) -> String) -> Option<LauncherUpdate<'a>> {
+fn newest_launcher_at<'a>(list: &'a [GhRelease], asset_url: &dyn Fn(&str, &str) -> String, kind: selfupdate::Kind) -> Option<LauncherUpdate<'a>> {
     let mine = selfupdate::version_of(&format!("launcher-v{LAUNCHER_VERSION}"))?;
     list
         .iter()
@@ -4179,15 +4534,15 @@ fn newest_launcher_at<'a>(list: &'a [GhRelease], asset_url: &dyn Fn(&str, &str) 
                 let expected = asset_url(&r.tag_name, name);
                 (matches.next().is_none() && asset.browser_download_url == expected).then_some(asset)
             };
-            let asset = exact(selfupdate::ASSET)?;
+            let asset = exact(kind.asset)?;
             if !(1..=selfupdate::MOST).contains(&asset.size) {
                 return None;
             }
             let checksum = match asset.digest.as_deref() {
                 Some(digest) => LauncherChecksum::Digest(selfupdate::sha_of(digest)?),
                 None => {
-                    let sidecar = exact(selfupdate::CHECKSUM)?;
-                    if !selfupdate::checksum_size(sidecar.size) {
+                    let sidecar = exact(kind.checksum)?;
+                    if !selfupdate::checksum_size_for(sidecar.size, kind.asset) {
                         return None;
                     }
                     LauncherChecksum::Sidecar(sidecar)
@@ -4200,7 +4555,7 @@ fn newest_launcher_at<'a>(list: &'a [GhRelease], asset_url: &dyn Fn(&str, &str) 
         .map(|(_, update)| update)
 }
 
-async fn launcher_sha(http: &reqwest::Client, checksum: LauncherChecksum<'_>) -> Result<String, String> {
+async fn launcher_sha(http: &reqwest::Client, checksum: LauncherChecksum<'_>, kind: selfupdate::Kind) -> Result<String, String> {
     let sidecar = match checksum {
         LauncherChecksum::Digest(sha) => return Ok(sha),
         LauncherChecksum::Sidecar(file) => file,
@@ -4219,19 +4574,19 @@ async fn launcher_sha(http: &reqwest::Client, checksum: LauncherChecksum<'_>) ->
     if bytes.len() != sidecar.size as usize {
         return Err("incomplete SHA256.txt".into());
     }
-    selfupdate::checksum_record(&bytes).ok_or_else(|| "invalid SHA256.txt".into())
+    selfupdate::checksum_record_for(&bytes, kind.asset).ok_or_else(|| format!("invalid {}", kind.checksum))
 }
 #[test]
 fn only_stable_launcher_updates_with_matching_assets() {
     let tag = "launcher-v1000.2.3";
     let asset = |name: &str| GhAsset {
-        name: name.into(), size: 94, digest: None,
+        name: name.into(), size: 64 + 2 + selfupdate::current().asset.len() as u64, digest: None,
         browser_download_url: project::asset_url(tag, name),
     };
     let mut releases = [GhRelease {
         tag_name: tag.into(), name: None, prerelease: false, draft: false,
         published_at: None, body: None, html_url: String::new(),
-        assets: vec![asset(selfupdate::ASSET), asset(selfupdate::CHECKSUM)],
+        assets: vec![asset(selfupdate::current().asset), asset(selfupdate::current().checksum)],
     }];
     assert!(matches!(newest_launcher(&releases).unwrap().checksum, LauncherChecksum::Sidecar(_)));
     releases[0].draft = true;
@@ -4248,7 +4603,7 @@ fn only_stable_launcher_updates_with_matching_assets() {
     }
     releases[0].assets[1].size = 999;
     assert!(newest_launcher(&releases).is_none());
-    releases[0].assets[1].size = 94;
+    releases[0].assets[1].size = 64 + 2 + selfupdate::current().asset.len() as u64;
     releases[0].assets[0].digest = Some("sha256:bad".into());
     assert!(newest_launcher(&releases).is_none());
     releases[0].assets.pop();
@@ -4268,12 +4623,13 @@ async fn stage_launcher_update(
     use futures_util::StreamExt;
     use tokio::io::AsyncWriteExt;
     let releases = web.releases().await?;
-    let LauncherUpdate { version, asset, checksum } = newest_launcher_at(&releases, &*web.asset_url).ok_or("no newer launcher")?;
+    let kind = selfupdate::current();
+    let LauncherUpdate { version, asset, checksum } = newest_launcher_at(&releases, &*web.asset_url, kind).ok_or("no newer launcher")?;
     if skip == Some(version.as_str()) {
         return Err(format!("launcher {version} did not start here before: not tried again by itself"));
     }
     let http = web.client()?;
-    let want = launcher_sha(&http, checksum).await?;
+    let want = launcher_sha(&http, checksum, kind).await?;
     let new = selfupdate::new_of(program);
     let resp = http.get(&asset.browser_download_url).send().await.map_err(|e| e.to_string())?;
     if resp.status() != reqwest::StatusCode::OK || resp.content_length().is_some_and(|n| n != asset.size) {
@@ -4304,6 +4660,8 @@ async fn stage_launcher_update(
             Err("the download does not match the project web's SHA-256: nothing was changed".to_string())
         }
     });
+    // Linux: the checked program must be executable to take the old one's place (no-op on Windows).
+    let checked = checked.and_then(|()| selfupdate::make_executable(&new));
     match checked {
         Ok(()) => Ok(version),
         Err(e) => {
@@ -4319,13 +4677,12 @@ async fn stage_launcher_update(
 /// launcher does not start, the previous one is put back and this one goes on.
 #[tauri::command]
 async fn update_launcher(app: AppHandle, auto: Option<bool>) -> Result<(), String> {
-    if cfg!(not(launcher_windows)) {
-        return Err("the Linux launcher is not updated by itself: download the new one".into());
-    }
     if tauri::async_runtime::spawn_blocking(prepare::game_running).await.map_err(|e| e.to_string())? {
         return Err("close the game first".into());
     }
-    let program = std::env::current_exe().map_err(|e| e.to_string())?;
+    // Linux: the AppImage itself when the launcher runs from one, else its program (see `linux/install.sh`).
+    let appimage = std::env::var("APPIMAGE").ok();
+    let program = selfupdate::program_of(std::env::current_exe().map_err(|e| e.to_string())?, cfg!(launcher_windows), appimage.as_deref());
     let dir = launcher_dir()?;
     let skip = if auto == Some(true) { selfupdate::failed_version(&dir) } else { None };
     let version = stage_launcher_update(&Web::project(), &program, skip.as_deref(), |tag, done, total| {
@@ -4335,11 +4692,21 @@ async fn update_launcher(app: AppHandle, auto: Option<bool>) -> Result<(), Strin
     let new = selfupdate::new_of(&program);
     if let Err(e) = selfupdate::swap(&program, &new) {
         let _ = std::fs::remove_file(&new);
+        if cfg!(not(launcher_windows)) {
+            return Err(format!("{e}: the launcher's folder cannot be changed by this user; download the new one from the releases page"));
+        }
         return Err(e);
     }
     let (p, d, v) = (program.clone(), dir, version);
     tauri::async_runtime::spawn_blocking(move || {
-        selfupdate::start_and_watch(&p, &d, &v, std::time::Duration::from_secs(30), || std::process::Command::new(&p).spawn())
+        selfupdate::start_and_watch(&p, &d, &v, std::time::Duration::from_secs(30), || {
+            let mut cmd = std::process::Command::new(&p);
+            // Linux: the new launcher starts outside the old AppImage's mount (nothing on Windows).
+            if cfg!(not(launcher_windows)) {
+                linux::leave_appimage(&mut cmd);
+            }
+            cmd.spawn()
+        })
     })
     .await
     .map_err(|e| e.to_string())??;
@@ -4352,6 +4719,8 @@ pub fn run() {
     if args.get(1).map(String::as_str) == Some("--play") {
         std::process::exit(play_headless(args.get(2).map(String::as_str)));
     }
+    // V3.0: the window needs WebView2: checked (and installed from Microsoft) before it exists.
+    deps::webview2_before_window();
     selfupdate::clean();
     if let Ok(dir) = launcher_dir() {
         selfupdate::mark_started(&dir, LAUNCHER_VERSION);
@@ -4361,6 +4730,9 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .invoke_handler(tauri::generate_handler![
             get_state,
+            game_settings_schema,
+            game_settings_values,
+            game_settings_set,
             save_config,
             memory_advice,
             save_settings,
@@ -4408,6 +4780,8 @@ pub fn run() {
             open_issue_kind,
             preset_levels,
             apply_level,
+            open_bindings,
+            reset_bindings,
             crash_offer,
             open_issue,
             prepare_status,
@@ -4418,6 +4792,8 @@ pub fn run() {
             install_provider,
             ensure_pwsh,
             repair_runtime,
+            deps_report,
+            deps_install,
             give_default_picture,
             set_own_picture,
             list_saves,
@@ -4584,37 +4960,31 @@ mod tests {
 
     #[test]
     fn play_choices_reach_the_start_script() {
-        // HDR on is sent too (the engine's auto), so it wins over an F1 menu `hdr=off`.
+        // HDR on is sent too (the engine's auto), so it wins over an F10 menu `hdr=off`.
         assert_eq!(launcher_switches(&[], false, "", false), "HDR=1");
         assert_eq!(launcher_switches(&[("BOGDY_XESS_FG", "2")], true, "quality", false), "XESS_FG=2;HDR=0;UPSCALER_SCALE=1");
         assert_eq!(launcher_switches(&[("BOGDY_FRAME_GENERATION", "off")], false, "performance", false), "FRAME_GENERATION=off;HDR=1");
-        // V2.2: HDR only when turned off (else the F1 menu decides); quality is the 1/1.5 render scale, not native.
+        // V2.2: HDR only when turned off (else the F10 menu decides); quality is the 1/1.5 render scale, not native.
         assert_eq!(launcher_switches(&[], false, "", true), "");
         assert_eq!(launcher_switches(&[], true, "quality", true), "HDR=0");
     }
 
     #[test]
     fn v20_options_follow_version_and_vendor_without_replacing_experiments() {
-        let script = "param($TextureProfile)\nif ($env:VICTORY_LAUNCHER_SWITCHES) {\n\
+        let script = "if ($env:VICTORY_LAUNCHER_SWITCHES) {\n\
             if ($k -in @('HDR', 'FRAME_GENERATOR')) {}\n\
             elseif ($k -eq 'GPU_VENDOR') {}\n\
-            elseif ($k -eq 'VEHICLE_AUTO_CENTER') {}\n\
-            elseif ($k -eq 'REVERB_BYPASS') {} }\nif ($TextureProfile -eq 'detail') {}";
+            elseif ($k -eq 'VEHICLE_AUTO_CENTER') {} }\n";
         let facts = script_facts(true, script);
-        assert!(facts.gpu_vendor && facts.vehicle_auto_center && facts.amd_nitidez);
-        let config = Config { amd_profile: "nitidez".into(), vehicle_auto_center: "off".into(), ..Config::default() };
-        let mut args = vec!["-Experiment".into(), "feed-unlocked".into()];
+        assert!(facts.gpu_vendor && facts.vehicle_auto_center);
+        let config = Config { vehicle_auto_center: "off".into(), ..Config::default() };
         let mut switches = "HDR=1".to_string();
-        v20_play_options(&config, &facts, &mut args, &mut switches);
-        assert_eq!(args, ["-Experiment", "feed-unlocked", "-TextureProfile", "detail"]);
-        assert_eq!(switches, "HDR=1;VEHICLE_AUTO_CENTER=off;REVERB_BYPASS=1");
-        for (start, expected) in [(ScriptFacts { amd_nitidez: false, ..facts }, "HDR=1;VEHICLE_AUTO_CENTER=off"), (script_facts(true, V18_START), "HDR=1")] {
-            let mut args = Vec::new();
-            let mut switches = "HDR=1".to_string();
-            v20_play_options(&config, &start, &mut args, &mut switches);
-            assert!(args.is_empty());
-            assert_eq!(switches, expected);
-        }
+        v20_play_options(&config, &facts, &mut switches);
+        assert_eq!(switches, "HDR=1;VEHICLE_AUTO_CENTER=off");
+        // A start that cannot take the vehicle camera is sent nothing.
+        let mut switches = "HDR=1".to_string();
+        v20_play_options(&config, &script_facts(true, V18_START), &mut switches);
+        assert_eq!(switches, "HDR=1");
     }
 
     #[test]
@@ -4631,22 +5001,22 @@ mod tests {
         assert_eq!(args, ["-Console"]);
     }
 
-    /// The start scripts of V1.7 (no Play page switches, F1 menu only) and V1.8, in short.
+    /// The start scripts of V1.7 (no Play page switches, F10 menu only) and V1.8, in short.
     const V17_START: &str = "param([switch]$SkipPreparation,\n    [ValidateRange(50,97)][Nullable[int]]$TextureRoomPercent,\n    [ValidateRange(0,8192)][Nullable[int]]$TextureTargetReserveMB)\n$env:BOGDY_DATA_DIR = $data\n";
     const V18_START: &str = "param([switch]$SkipPreparation,\n    [ValidateRange(50,97)][Nullable[int]]$TextureRoomPercent,\n    [ValidateRange(0,8192)][Nullable[int]]$TextureTargetReserveMB)\nif ($env:VICTORY_LAUNCHER_SWITCHES) { }\n$env:BOGDY_DATA_DIR = $data\n";
 
     #[test]
     fn should_tell_what_a_start_script_takes_when_it_is_v17_v18_or_older() {
         let v17 = script_facts(true, V17_START);
-        assert!(!v17.launcher_switches && v17.settings_in_game && v17.texture_room_unused && v17.texture_reserve_unused);
+        assert!(!v17.launcher_switches && v17.settings_in_game && v17.texture_room_unused);
         let v18 = script_facts(true, V18_START);
-        assert!(v18.launcher_switches && v18.settings_in_game && v18.texture_room_unused && v18.texture_reserve_unused);
+        assert!(v18.launcher_switches && v18.settings_in_game && v18.texture_room_unused);
         // Profiles: nothing they hold reaches V1.7; V1.8 takes the Play page's switches.
         assert!(!v17.profiles_useful() && v18.profiles_useful());
         // A version that reads the settings file (its own table) and uses the texture arguments.
         let older = include_str!("testdata/play_amd_legacy.ps1");
         let f = script_facts(false, older);
-        assert!(!f.settings_in_game && !f.texture_room_unused && !f.texture_reserve_unused && !f.launcher_switches);
+        assert!(!f.settings_in_game && !f.texture_room_unused && !f.launcher_switches);
         assert!(f.profiles_useful() && ScriptFacts::default().profiles_useful());
         // Self-contained with its own table: the settings page still offers that table.
         assert!(!script_facts(true, "$menuAllowed = [ordered]@{\n}\n").settings_in_game);
@@ -4785,7 +5155,7 @@ mod tests {
     }
 
     /// The launcher's fallback table matches the legacy fixture's `$menuAllowed`, key for key and value for value:
-    /// what the page saves is what a start applies (the runtime's F1 menu is tied to the same
+    /// what the page saves is what a start applies (the runtime's F10 menu is tied to the same
     /// block by `every_value_the_menu_saves_is_one_the_launcher_takes`).
     #[test]
     fn should_hold_the_scripts_table_when_the_launcher_is_built() {
@@ -4976,7 +5346,7 @@ mod tests {
         println!("clean items: {:?}", clean_items(&read_config().selected));
     }
 
-    /// The F1 menu of this tree's runtime (`ITEMS` of `host/menu.rs`): every setting and value it
+    /// The F10 menu of this tree's runtime (`ITEMS` of `host/menu.rs`): every setting and value it
     /// saves is one the launcher's table takes and the page offers, and the launcher has no key
     /// the menu does not have.
     #[test]
@@ -4994,7 +5364,7 @@ mod tests {
             let list = line.split("values: ").nth(1).unwrap().split(", live:").next().unwrap();
             let values = if list.trim() == "UNSET_ON" { pairs(unset_on.split_once('=').unwrap().1) } else { pairs(list) };
             assert!(values.len() >= 2, "{key}: {values:?}");
-            let (_, allowed) = MENU_ALLOWED.iter().find(|(k, _)| *k == key).unwrap_or_else(|| panic!("{key} of the F1 menu is not in the table"));
+            let (_, allowed) = MENU_ALLOWED.iter().find(|(k, _)| *k == key).unwrap_or_else(|| panic!("{key} of the F10 menu is not in the table"));
             // The page's control for the key: the picture's select, or the `data-key` one.
             let control = if key == "VICTORY_MENU_PICTURE" {
                 page.split("id=\"play-picture\"").nth(1).and_then(|r| r.split("</select>").next())
@@ -5003,20 +5373,20 @@ mod tests {
             }
             .unwrap_or_else(|| panic!("{key} has no control"));
             for v in &values {
-                assert!(allowed.contains(&v.as_str()), "{key}={v} of the F1 menu is not in the table");
+                assert!(allowed.contains(&v.as_str()), "{key}={v} of the F10 menu is not in the table");
                 let offered = if control.contains("data-on=\"") {
                     let attr = |name: &str| control.split(&format!("{name}=\"")).nth(1).and_then(|r| r.split('"').next()).unwrap_or_default();
                     attr("data-on") == v || attr("data-off").split('|').any(|o| o == v)
                 } else {
                     control.contains(&format!("<option value=\"{v}\""))
                 };
-                assert!(offered, "{key}={v} of the F1 menu cannot be chosen on the page");
+                assert!(offered, "{key}={v} of the F10 menu cannot be chosen on the page");
             }
             keys.push(key);
         }
         assert!(keys.len() >= 23, "{keys:?}");
         for (key, _) in MENU_ALLOWED {
-            assert!(keys.iter().any(|k| k == key), "{key} is not a setting of the F1 menu");
+            assert!(keys.iter().any(|k| k == key), "{key} is not a setting of the F10 menu");
         }
     }
 
@@ -5030,7 +5400,7 @@ mod tests {
         }
         assert_eq!(advice::DEFAULT_SETTINGS.iter().find(|(k, _)| *k == "VICTORY_MENU_PICTURE").map(|(_, v)| *v), Some(DEFAULT_PICTURE));
         assert_eq!(advice::DEFAULT_SETTINGS.iter().find(|(k, _)| *k == "VICTORY_MENU_FRAMEGEN").map(|(_, v)| *v), Some(DEFAULT_FRAMEGEN));
-        assert!(script.contains(&format!("texture_room: {}, texture_reserve_mb: 3072", advice::DEFAULT_TEXTURE_ROOM)));
+        assert!(script.contains(&format!("texture_room: {}, skip_preparation: false", advice::DEFAULT_TEXTURE_ROOM)));
     }
 
     #[test]
@@ -5184,7 +5554,6 @@ mod tests {
         let text = start_source(&root).unwrap();
         let f = script_facts(true, &text);
         assert!(f.gpu_vendor && f.launcher_switches && f.vehicle_auto_center);
-        assert!(!f.amd_nitidez && f.texture_reserve_unused, "options without effect are hidden");
         // A configuration saved by an older launcher that chose NVIDIA starts exactly as an AMD one.
         let legacy: Config = serde_json::from_str(r#"{"gpu_vendor":"NVIDIA","nv_frame_generation":"dlss","mfg_unlocker":true,"ray_tracing":true,"rt_chosen":true}"#).unwrap();
         for config in [Config { ray_tracing: true, rt_chosen: true, ..Default::default() }, legacy] {
@@ -5262,6 +5631,20 @@ mod tests {
         assert!(!has(&env(&legacy), "BOGDY_FRAME_GENERATION", "off"));
     }
 
+    /// Audit A #2 of V3.0: every start says the launcher's version, so the engine's scripts tell this launcher
+    /// (2.2.0 for the V3.0 engine, choices in settings.ini) from the published 2.0.0/2.1.0, which never send it
+    /// (choices forced from the environment); it never asks for a new preparation.
+    #[test]
+    fn should_tell_the_engine_the_launcher_version_without_changing_the_preparation_mark() {
+        let config = Config::default();
+        let env = engine_env(&config, "v2.2.0", V22_SCRIPT, true, &mut Vec::new());
+        assert!(env.contains(&("VICTORY_LAUNCHER_VERSION".to_string(), env!("CARGO_PKG_VERSION").to_string())), "{env:?}");
+        // The engine (ENV_AMD.ps1, Test-BogdyLegacyLauncher) reads any value as a launcher that writes settings.ini.
+        assert!(!env!("CARGO_PKG_VERSION").is_empty());
+        let without: Vec<_> = env.iter().filter(|(k, _)| k != "VICTORY_LAUNCHER_VERSION").cloned().collect();
+        assert_eq!(engine_mark(&config, "normal", &env, "d"), engine_mark(&config, "normal", &without, "d"));
+    }
+
     #[test]
     fn should_give_prepare_the_same_engine_environment_as_play() {
         // Both V2.2 scripts take the engine environment from the one shared file, which reads the launcher's switches.
@@ -5321,7 +5704,7 @@ mod tests {
 
     #[test]
     fn should_start_beta23_in_series_x_without_fsr_when_no_picture_was_chosen_for_it() {
-        // Whatever the F1 menu of the earlier betas holds, beta23 starts in the engine's Series X.
+        // Whatever the F10 menu of the earlier betas holds, beta23 starts in the engine's Series X.
         for menu in [None, Some(""), Some("series-s-fsr"), Some("1080p-fsr")] {
             assert_eq!(start_picture(true, "", menu), "series-x", "{menu:?}");
         }
@@ -5383,6 +5766,23 @@ mod tests {
         let back: Config = serde_json::from_str(&serde_json::to_string(&off).unwrap()).unwrap();
         assert!(back.clean_local_shadows_off);
         assert!(!Config::default().clean_local_shadows_off);
+    }
+
+    #[test]
+    fn should_keep_the_ps5_preset_off_for_old_configs_and_keep_the_choice_across_a_save() {
+        // Configs of launcher 1.8.0 / 2.1.0 (no such key) and an empty one: off, the rest unchanged.
+        for old in [r#"{"selected":"v2.7.0","defaults_round":1,"auto_update_off":true}"#, "{}"] {
+            let c: Config = serde_json::from_str(old).unwrap();
+            assert!(!c.preset_ps5, "{old}");
+        }
+        let old: Config = serde_json::from_str(r#"{"selected":"v2.7.0","auto_update_off":true,"f10":{"motion_blur":"off"}}"#).unwrap();
+        assert_eq!((old.selected.as_str(), old.auto_update_off, old.f10.get("motion_blur").map(String::as_str)), ("v2.7.0", true, Some("off")));
+        let on = Config { preset_ps5: true, selected: "v2.8.0".into(), ..Default::default() };
+        let text = serde_json::to_string(&on).unwrap();
+        assert!(text.contains("\"preset_ps5\":true"), "{text}");
+        let back: Config = serde_json::from_str(&text).unwrap();
+        assert!(back.preset_ps5 && back.selected == "v2.8.0");
+        assert!(!Config::default().preset_ps5);
     }
 
     #[test]
@@ -5544,8 +5944,8 @@ mod ultrawide_tests {
 
     fn sent(ultrawide: &str, script: &str) -> String {
         let config = Config { ultrawide: ultrawide.into(), ..Config::default() };
-        let (mut args, mut switches) = (Vec::new(), String::from("HDR=1"));
-        v20_play_options(&config, &script_facts(true, script), &mut args, &mut switches);
+        let mut switches = String::from("HDR=1");
+        v20_play_options(&config, &script_facts(true, script), &mut switches);
         switches
     }
 
@@ -5585,6 +5985,21 @@ mod f10_start_tests {
 
     fn config(f10: &[(&str, &str)]) -> Config {
         Config { f10: f10.iter().map(|(k, v)| ((*k).to_string(), (*v).to_string())).collect(), ..Config::default() }
+    }
+
+    #[test]
+    fn should_send_the_ps5_preset_only_when_chosen_and_only_to_v2_8_on() {
+        let start = |preset_ps5: bool, tag: &str| engine_env(&Config { preset_ps5, ..Config::default() }, tag, V24_START, true, &mut Vec::new());
+        assert_eq!(value(&start(true, "v2.8.0"), "BOGDY_PRESET_PS5"), Some("1"));
+        assert_eq!(value(&start(true, "v2.8.0-test1"), "BOGDY_PRESET_PS5"), Some("1"));
+        assert_eq!(value(&start(false, "v2.8.0"), "BOGDY_PRESET_PS5"), None);
+        assert_eq!(value(&start(true, "v2.7.0"), "BOGDY_PRESET_PS5"), None);
+        // Off, or an older engine: the environment is exactly the one launcher 2.1.0 sent.
+        assert_eq!(start(true, "v2.7.0"), start(false, "v2.7.0"));
+        let (on, off) = (start(true, "v2.8.0"), start(false, "v2.8.0"));
+        assert_eq!(on.iter().filter(|e| !off.contains(e)).collect::<Vec<_>>(), [&("BOGDY_PRESET_PS5".to_string(), "1".to_string())]);
+        // No other BOGDY_ name comes from it (the allow-list stays closed).
+        assert!(on.iter().filter(|(k, _)| k.starts_with("BOGDY_PRESET")).count() == 1);
     }
 
     #[test]
@@ -5903,12 +6318,14 @@ mod launcher_2_1_0_project_web {
     }
 
     #[test]
-    fn should_be_launcher_2_1_0() {
-        assert_eq!(LAUNCHER_VERSION, "2.1.0");
-        // The 2.0.0 launchers see this one as an update: the comparison is by number, not by text.
-        let (old, new) = (selfupdate::version_of("launcher-v2.0.0").unwrap(), selfupdate::version_of("launcher-v2.1.0").unwrap());
-        assert!(new > old && selfupdate::version_of("launcher-v2.1.0").unwrap() > selfupdate::version_of("launcher-v2.0.1").unwrap());
-        assert!(selfupdate::version_of("launcher-v2.10.0").unwrap() > new, "2.10 is newer than 2.1");
+    fn should_be_launcher_2_2_0() {
+        assert_eq!(LAUNCHER_VERSION, "2.2.0");
+        // The 2.0.0 and 2.1.0 launchers see this one as an update: the comparison is by number, not by text.
+        let new = selfupdate::version_of("launcher-v2.2.0").unwrap();
+        for old in ["launcher-v2.0.0", "launcher-v2.0.1", "launcher-v2.1.0", "launcher-v2.1.9", "launcher-v1.8.0"] {
+            assert!(new > selfupdate::version_of(old).unwrap(), "{old}");
+        }
+        assert!(selfupdate::version_of("launcher-v2.10.0").unwrap() > new, "2.10 is newer than 2.2");
     }
 
     #[test]
@@ -5974,23 +6391,23 @@ mod launcher_2_1_0_project_web {
     #[test]
     fn should_update_itself_from_a_launcher_release_of_the_project_web() {
         let exe = b"MZ new launcher";
-        let side = format!("{}  {}\n", sha(exe), selfupdate::ASSET);
+        let side = format!("{}  {}\n", sha(exe), selfupdate::current().asset);
         let launcher_release = |tag: &str| release(tag, vec![
-            asset(tag, selfupdate::ASSET, exe),
-            asset(tag, selfupdate::CHECKSUM, side.as_bytes()),
+            asset(tag, selfupdate::current().asset, exe),
+            asset(tag, selfupdate::current().checksum, side.as_bytes()),
         ]);
-        // Nothing newer than 2.1.0: the same version, the old ones and the engine's releases are not updates.
-        let list = vec![launcher_release("launcher-v2.1.0"), launcher_release("launcher-v2.0.0"), launcher_release("launcher-v1.8.0"), launcher_release("launcher-v1.7.3"), release("v2.6.0", vec![])];
+        // Nothing newer than 2.2.0: the same version, the old ones and the engine's releases are not updates.
+        let list = vec![launcher_release("launcher-v2.2.0"), launcher_release("launcher-v2.1.0"), launcher_release("launcher-v2.0.0"), launcher_release("launcher-v1.8.0"), launcher_release("launcher-v1.7.3"), release("v2.8.0", vec![])];
         assert!(newest_launcher(&list).is_none());
-        // 2.1.1 and 2.2.0 are listed: the newest one is taken, hashed by its sidecar.
-        let list = vec![launcher_release("launcher-v2.1.1"), launcher_release("launcher-v2.2.0"), launcher_release("launcher-v2.1.0")];
+        // 2.2.1 and 2.3.0 are listed: the newest one is taken, hashed by its sidecar.
+        let list = vec![launcher_release("launcher-v2.2.1"), launcher_release("launcher-v2.3.0"), launcher_release("launcher-v2.2.0")];
         let update = newest_launcher(&list).expect("an update is offered");
-        assert_eq!(update.version, "2.2.0");
-        assert_eq!(update.asset.browser_download_url, "https://git.victorybogdy.com/victory-bogdy/victory-bogdy/releases/download/launcher-v2.2.0/VIctory-Bogdy-Launcher.exe");
-        assert!(matches!(update.checksum, LauncherChecksum::Sidecar(s) if selfupdate::checksum_record(side.as_bytes()).is_some() && s.size == side.len() as u64));
+        assert_eq!(update.version, "2.3.0");
+        assert_eq!(update.asset.browser_download_url, format!("https://git.victorybogdy.com/victory-bogdy/victory-bogdy/releases/download/launcher-v2.3.0/{}", selfupdate::current().asset));
+        assert!(matches!(update.checksum, LauncherChecksum::Sidecar(s) if selfupdate::checksum_record_for(side.as_bytes(), selfupdate::current().asset).is_some() && s.size == side.len() as u64));
         // A release whose files are somewhere else (the old host or any other) is not an update.
-        let mut elsewhere = launcher_release("launcher-v2.2.0");
-        elsewhere.assets[0].browser_download_url = format!("https://{}/victory-bogdy/victory-bogdy/releases/download/launcher-v2.2.0/{}", ["git.gta", "hub.st"].concat(), selfupdate::ASSET);
+        let mut elsewhere = launcher_release("launcher-v2.3.0");
+        elsewhere.assets[0].browser_download_url = format!("https://{}/victory-bogdy/victory-bogdy/releases/download/launcher-v2.3.0/{}", ["git.gta", "hub.st"].concat(), selfupdate::current().asset);
         assert!(newest_launcher(&[elsewhere]).is_none());
         // The check reads the web's releases API and follows redirects only inside the repository.
         assert_eq!(project::releases_api(), "https://git.victorybogdy.com/api/v1/repos/victory-bogdy/victory-bogdy/releases");
@@ -6051,15 +6468,15 @@ mod launcher_self_update {
         let probe = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
         let port = probe.local_addr().unwrap().port();
         drop(probe);
-        let side = sum_of.map(|b| format!("{}  {}\n", sha(b), selfupdate::ASSET));
-        let mut names = vec![(selfupdate::ASSET, exe.len())];
+        let side = sum_of.map(|b| format!("{}  {}\n", sha(b), selfupdate::current().asset));
+        let mut names = vec![(selfupdate::current().asset, exe.len())];
         if let Some(s) = &side {
-            names.push((selfupdate::CHECKSUM, s.len()));
+            names.push((selfupdate::current().checksum, s.len()));
         }
         let listing = serde_json::to_vec(&[listed(port, tag, draft, prerelease, &names)]).unwrap();
-        let mut routes = vec![("/api/releases".to_string(), 200, listing), (format!("/dl/{tag}/{}", selfupdate::ASSET), 200, exe.to_vec())];
+        let mut routes = vec![("/api/releases".to_string(), 200, listing), (format!("/dl/{tag}/{}", selfupdate::current().asset), 200, exe.to_vec())];
         if let Some(s) = side {
-            routes.push((format!("/dl/{tag}/{}", selfupdate::CHECKSUM), 200, s.into_bytes()));
+            routes.push((format!("/dl/{tag}/{}", selfupdate::current().checksum), 200, s.into_bytes()));
         }
         let (_, stop) = serve_on(port, routes);
         (web(port), stop)
@@ -6161,10 +6578,10 @@ mod launcher_self_update {
         let probe = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
         let port = probe.local_addr().unwrap().port();
         drop(probe);
-        let side = format!("{}  {}\n", sha(NEW_EXE), selfupdate::ASSET);
+        let side = format!("{}  {}\n", sha(NEW_EXE), selfupdate::current().asset);
         let elsewhere = |name: &str, size: usize| serde_json::json!({"name": name, "size": size, "browser_download_url": format!("http://127.0.0.2:{port}/dl/launcher-v1000.0.0/{name}")});
         let listing = serde_json::to_vec(&[serde_json::json!({"tag_name": "launcher-v1000.0.0", "name": null, "prerelease": false, "draft": false,
-            "published_at": null, "body": null, "html_url": "", "assets": [elsewhere(selfupdate::ASSET, NEW_EXE.len()), elsewhere(selfupdate::CHECKSUM, side.len())]})]).unwrap();
+            "published_at": null, "body": null, "html_url": "", "assets": [elsewhere(selfupdate::current().asset, NEW_EXE.len()), elsewhere(selfupdate::current().checksum, side.len())]})]).unwrap();
         let (_, stop) = serve_on(port, vec![("/api/releases".into(), 200, listing)]);
         assert_eq!(stage(&web(port), &exe, None).unwrap_err(), "no newer launcher");
         stop.store(true, Ordering::Relaxed);
@@ -6249,6 +6666,168 @@ mod launcher_self_update {
             assert_eq!(std::fs::read(&exe).unwrap(), b"the old launcher", "{name}");
             assert_eq!(selfupdate::failed_version(&dir).as_deref(), Some("1000.0.0"), "{name}");
             let _ = std::fs::remove_dir_all(&dir);
+        }
+    }
+}
+
+/// V3.0 (topic T5): a version with a settings schema takes no game setting by the environment.
+#[cfg(test)]
+mod single_source_tests {
+    use super::*;
+
+    const SCHEMA: &str = include_str!("testdata/settings.schema.json");
+    /// A start script that takes the vendor, the vehicle camera and ultrawide switches.
+    const START: &str = "if ($env:VICTORY_LAUNCHER_SWITCHES) {\n if ($k -in @('HDR', 'GPU_VENDOR', 'VEHICLE_AUTO_CENTER')) {}\n elseif ($k -eq 'ULTRAWIDE') {} }\n";
+
+    fn old_choices() -> Config {
+        Config {
+            preset_ps5: true,
+            ray_tracing: true,
+            rt_chosen: true,
+            frame_generator: "fsr".into(),
+            hdr_off: true,
+            quality: "quality".into(),
+            own_picture: "series-s-fsr".into(),
+            ultrawide: "on".into(),
+            vehicle_auto_center: "off".into(),
+            f10: BTreeMap::from([("upscaler".to_string(), "xess".to_string()), ("resolution".to_string(), "3440x1440".to_string())]),
+            ..Config::default()
+        }
+    }
+
+    fn text(env: &[(String, String)]) -> String {
+        env.iter().map(|(k, v)| format!("{k}={v}")).collect::<Vec<_>>().join("\n")
+    }
+
+    #[test]
+    fn should_send_none_of_the_old_game_setting_variables() {
+        let schema = gamesettings::Schema::parse(SCHEMA).unwrap();
+        let mut args = Vec::new();
+        let env = engine_env_single(&old_choices(), "v3.0.0", START, true, &mut args, &schema, "series-s-fsr");
+        let all = text(&env);
+        for banned in ["VICTORY_F10_START", "BOGDY_PRESET_PS5", "RT=", "FRAME_GENERATION", "FRAME_GENERATOR", "BOGDY_UPSCALER_SCALE", "UPSCALER_SCALE", "VICTORY_PICTURE_MODE", "HDR=", "RESOLUTION=", "XESS_FG"] {
+            assert!(!all.contains(banned), "{banned} is sent: {all}");
+        }
+        assert_eq!(args, ["-Console", "series-s"], "the console still comes from the picture mode in the file");
+        // What is not a game setting stays.
+        let switches = &env.iter().find(|(k, _)| k == "VICTORY_LAUNCHER_SWITCHES").unwrap().1;
+        assert!(switches.contains("GPU_VENDOR=AMD") && switches.contains("VEHICLE_AUTO_CENTER=off"), "{switches}");
+        assert!(env.iter().any(|(k, _)| k == "VICTORY_TEXTURE_ROOM_PERCENT"), "the memory plan is kept");
+    }
+
+    #[test]
+    fn should_always_send_the_ps5_switch_as_the_file_says() {
+        let pair = |v: &str| (ps5::ENV_KEY.to_string(), v.to_string());
+        assert_eq!(ps5_env_of(Some("ps5")), pair("1"));
+        assert_eq!(ps5_env_of(Some(" PS5 ")), pair("1"));
+        assert_eq!(ps5_env_of(Some("off")), pair("0"));
+        assert_eq!(ps5_env_of(Some("default")), pair("0"));
+        assert_eq!(ps5_env_of(None), pair("0"));
+    }
+
+    #[test]
+    fn should_start_a_console_from_the_picture_mode_of_the_file() {
+        let schema = gamesettings::Schema::parse(SCHEMA).unwrap();
+        for (mode, console) in [("series-s", "series-s"), ("series-s-fsr", "series-s"), ("series-x", "series-x"), ("1080p-fsr", "series-x"), ("default", "series-x"), ("", "series-x")] {
+            let mut args = Vec::new();
+            engine_env_single(&Config::default(), "v3.0.0", START, true, &mut args, &schema, mode);
+            assert_eq!(args, ["-Console", console], "{mode}");
+        }
+    }
+
+    #[test]
+    fn should_leave_ultrawide_to_the_file_only_when_the_schema_has_the_row() {
+        let mut schema = gamesettings::Schema::parse(SCHEMA).unwrap();
+        let config = Config { ultrawide: "on".into(), ..Config::default() };
+        let sent = |schema: &gamesettings::Schema| {
+            let env = engine_env_single(&config, "v3.0.0", START, true, &mut Vec::new(), schema, "");
+            text(&env).contains("ULTRAWIDE=on")
+        };
+        assert!(sent(&schema), "no row: the old switch still carries it");
+        schema.settings.push(gamesettings::Setting { key: "ultrawide".into(), values: vec!["off".into(), "on".into()], ..Default::default() });
+        assert!(!sent(&schema), "a row: it goes into settings.ini once");
+    }
+
+    #[test]
+    fn should_not_use_the_old_path_where_the_version_has_no_schema() {
+        // An installed engine without a schema keeps VICTORY_F10_START and the PS5 switch.
+        let config = Config { preset_ps5: true, f10: BTreeMap::from([("motion_blur".to_string(), "off".to_string())]), ..Config::default() };
+        let script = "if ($env:VICTORY_LAUNCHER_SWITCHES) { VICTORY_F10_START }";
+        let env = engine_env(&config, "v2.8.0", script, true, &mut Vec::new());
+        let all = text(&env);
+        assert!(all.contains("VICTORY_F10_START=motion_blur=off") && all.contains("BOGDY_PRESET_PS5=1"), "{all}");
+    }
+
+    #[test]
+    fn should_hide_profiles_and_the_old_rows_for_a_single_source_version() {
+        let single = ScriptFacts { single_source: true, launcher_switches: true, ..ScriptFacts::default() };
+        assert!(!single.profiles_useful());
+        assert!(ScriptFacts { launcher_switches: true, ..ScriptFacts::default() }.profiles_useful());
+    }
+
+    /// Every `gs.*` text of the page exists in Spanish and in English, once each (the pattern of the
+    /// game menu rows' own label test), and every one the page asks for is defined.
+    #[test]
+    fn should_have_every_settings_text_in_both_languages() {
+        let ui = include_str!("../../ui/app.js");
+        let html = include_str!("../../ui/index.html");
+        let mut defined = BTreeMap::<String, usize>::new();
+        for part in ui.split("'gs.").skip(1) {
+            if let Some((name, rest)) = part.split_once('\'') {
+                if rest.starts_with(':') {
+                    *defined.entry(format!("gs.{name}")).or_default() += 1;
+                }
+            }
+        }
+        assert!(defined.len() >= 20, "{defined:?}");
+        for (key, n) in &defined {
+            assert_eq!(*n, 2, "{key} must be in both languages");
+        }
+        // Asked for by the page: t('gs.x'), data-i18n="gs.x" and the origin names the engine can say.
+        let mut asked: Vec<String> = ["file", "default", "forced", "suggested", "preset"].iter().map(|o| format!("gs.origin.{o}")).collect();
+        for src in [ui, html] {
+            for marker in ["t('gs.", "data-i18n=\"gs."] {
+                for part in src.split(marker).skip(1) {
+                    let name: String = part.chars().take_while(|c| c.is_ascii_alphanumeric() || *c == '.').collect();
+                    asked.push(format!("gs.{name}"));
+                }
+            }
+        }
+        for key in asked {
+            assert!(defined.contains_key(&key), "{key} is asked for but not defined");
+        }
+        // The PS5 preset is a visible switch of its own on the Play page.
+        assert!(html.contains("id=\"gs-ps5\"") && ui.contains("bogdy_preset: on ? 'ps5' : 'off'"), "explicit off, never omitted");
+    }
+    #[test]
+    fn should_have_no_dead_launcher_option_left() {
+        let ui = include_str!("../../ui/app.js");
+        let html = include_str!("../../ui/index.html");
+        for dead in ["texture-reserve", "texture_reserve", "play-amd-profile", "amd_profile"] {
+            assert!(!ui.contains(dead) && !html.contains(dead), "{dead} is still in the page");
+        }
+        assert!(!include_str!("lib.rs").contains(concat!("-TextureTarget", "ReserveMB\".into()")), "the engine ignores it: not sent");
+    }
+
+    #[test]
+    fn should_name_the_engine_menu_f10_and_bogdy_menu_f2_everywhere() {
+        // The engine menu is F10 and Bogdy Menu is F2: the old name of the key is stale.
+        let stale_key = concat!("F", "1");
+        let stale = |text: &str| text.lines().filter(|l| l.split(|c: char| !c.is_ascii_alphanumeric()).any(|w| w == stale_key)).map(str::to_string).collect::<Vec<_>>();
+        for (name, text) in [
+            ("app.js", include_str!("../../ui/app.js")),
+            ("index.html", include_str!("../../ui/index.html")),
+            ("lib.rs", include_str!("lib.rs")),
+            ("f10.rs", include_str!("f10.rs")),
+            ("settings.rs", include_str!("settings.rs")),
+            ("storage.rs", include_str!("storage.rs")),
+            ("advice.rs", include_str!("advice.rs")),
+            ("providers.rs", include_str!("providers.rs")),
+            ("DISCORD_RICH_PRESENCE.md", include_str!("../../../docs/DISCORD_RICH_PRESENCE.md")),
+        ] {
+            let lines = stale(text);
+            // lib.rs holds this very test, which only builds the word from two parts.
+            assert!(lines.is_empty(), "{name} still has the old key name: {lines:?}");
         }
     }
 }

@@ -9,7 +9,7 @@
 //! - `amd-preload-v1\cache`: the shaders and pipelines of the versions before beta.23;
 //! - `cache`: what the first runtime builds wrote.
 //! - `data\7952987A` (`BOGDY_DATA_DIR`): the engine's `Title::saves` (`saves`), the title's
-//!   persistent local storage (`storage`) and the F1 menu's `settings.ini`, all side by side.
+//!   persistent local storage (`storage`) and the F10 menu's `settings.ini`, all side by side.
 //!
 //! A cache may be deleted (the game makes it again; the next start prepares again). Saved games
 //! are never deleted: a backup is a `.zip` of `saves` and `storage`, and a restore first zips
@@ -24,7 +24,7 @@ use std::path::{Path, PathBuf};
 pub const TITLE: &str = "7952987A";
 /// The file a backup carries to say what it is.
 const MANIFEST: &str = "bybogdy-backup.json";
-/// Folders of the title's data a backup holds (the F1 settings and the crash dumps stay out).
+/// Folders of the title's data a backup holds (the F10 settings and the crash dumps stay out).
 const BACKED_UP: [&str; 2] = ["saves", "storage"];
 
 #[derive(Serialize, Clone, Debug, PartialEq)]
@@ -477,7 +477,7 @@ mod tests {
         let aside = private.join("launcher").join("restore-previous");
         let kept = std::fs::read_dir(&aside).unwrap().next().unwrap().unwrap().path();
         assert!(kept.join("saves").is_dir() && kept.join("storage").is_dir());
-        // The F1 settings are not part of it.
+        // The F10 settings are not part of it.
         assert_eq!(std::fs::read_to_string(title_dir(&private).join("settings.ini")).unwrap(), "[f1]");
         // And the automatic backup restores the newer story.
         restore(&private, &auto, &backups).unwrap();

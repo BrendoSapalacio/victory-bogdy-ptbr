@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="es">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -57,7 +57,7 @@
         <span class="amd-optimized">AMD <i>OPTIMIZED PORT</i></span>
         <div class="foot-row">
           <div class="lang">
-            <button data-lang="pt" class="active">PT-BR</button><button data-lang="es">ES</button><button data-lang="en">EN</button>
+            <button data-lang="es" class="active">ES</button><button data-lang="en">EN</button><button data-lang="pt">PT-BR</button>
           </div>
           <div class="ver" id="launcher-version"></div>
         </div>
@@ -95,10 +95,6 @@
               <span class="dc-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg></span>
               <span class="dc-text"><b>Discord</b><small data-i18n="dc.sub">Únete a la comunidad</small></span>
             </button>
-            <button class="nvbtn" data-link="suspect" id="btn-nvidia" title="VIctory Suspect — NVIDIA Edition">
-              <span class="nv-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6.5" width="19" height="11" rx="2" fill="none" stroke="#5a9400" stroke-width="1.8"/><circle cx="9" cy="12" r="2.6" fill="none" stroke="#5a9400" stroke-width="1.8"/><path d="M14.5 10h4M14.5 14h4" stroke="#5a9400" stroke-width="1.8" stroke-linecap="round"/></svg></span>
-              <span class="nv-text"><b>NVIDIA</b><small data-i18n="nv.sub">VIctory Suspect · para tarjetas NVIDIA</small></span>
-            </button>
           </div>
           <div class="xmas-ribbon" role="note"><i aria-hidden="true"></i><span data-i18n="xmas.ribbon">¡Feliz Navidad y próspero Año Nuevo!</span><i aria-hidden="true"></i></div>
         </div>
@@ -129,7 +125,6 @@
           </div>
           <div class="gpu-warn-wrap" id="gpu-warn-wrap" hidden>
             <p class="gpu-warn" id="gpu-warn" role="status"></p>
-            <button class="nvbtn nvbtn-sm" data-link="suspect"><b>NVIDIA</b><small data-i18n="gpu.suspect">Ir a VIctory Suspect</small></button>
           </div>
           <div class="play-panel">
             <div class="field" id="play-fg-field">
@@ -159,18 +154,10 @@
               </select>
               <small class="warn-note" id="play-hdr-note" role="status" data-i18n="hdr.windowsOff" hidden></small>
             </div>
-            <div class="field" id="play-amd-profile-field" hidden>
-              <label for="play-amd-profile" data-i18n="play.amdProfile">Perfil AMD</label>
-              <select id="play-amd-profile" aria-describedby="play-amd-profile-note">
-                <option value="" data-i18n="play.amdDefault">Estándar</option>
-                <option value="nitidez" data-i18n="play.amdNitidez">Nitidez</option>
-              </select>
-              <small id="play-amd-profile-note" data-i18n="play.amdProfileNote">Texturas más nítidas, con reverberación de convolución desactivada.</small>
-            </div>
             <div class="field" id="play-vehicle-camera-field" hidden>
               <label for="play-vehicle-camera" data-i18n="play.vehicleCamera">Centrado de cámara del vehículo</label>
               <select id="play-vehicle-camera">
-                <option value="" data-i18n="play.cameraGame">Usar el ajuste de F1</option>
+                <option value="" data-i18n="play.cameraGame">Usar el ajuste de F10</option>
                 <option value="auto" data-i18n="play.cameraAuto">Automático</option>
                 <option value="on" data-i18n="play.cameraOn">Activado</option>
                 <option value="off" data-i18n="play.cameraOff">Desactivado</option>
@@ -186,10 +173,23 @@
               <small data-i18n="play.ultrawideNote">Una resolución que elijas en el menú F10 se usa exacta y manda sobre la de «Imagen» hasta que cambies la imagen aquí.</small>
             </div>
             <label class="switch" id="play-rt-switch"><input type="checkbox" id="play-rt"><span></span><b data-i18n="s.rt">Ray tracing</b></label>
+            <div class="gs-ps5" id="gs-ps5-switch" hidden>
+              <label class="switch"><input type="checkbox" id="gs-ps5"><span></span><b data-i18n="ps5.name">Preset PS5 (calidad)</b></label>
+              <small id="gs-ps5-note" class="muted" role="status"></small>
+            </div>
           </div>
           <div class="checks" id="checks"></div>
         </div>
         <p class="muted small own-note" id="own-note" hidden></p>
+
+        <section class="panel gs-panel" id="gs-panel" hidden>
+          <div class="gs-head">
+            <h3 class="gs-title" data-i18n="gs.title">Ajustes del juego</h3>
+            <label class="switch gs-adv"><input type="checkbox" id="gs-advanced"><span></span><b data-i18n="gs.advanced">Avanzado</b></label>
+          </div>
+          <p class="muted small" data-i18n="gs.note">Estos ajustes son los del menú F10 del juego y el mismo archivo.</p>
+          <div id="gs-groups"></div>
+        </section>
 
         <details class="panel f10-panel" id="f10-panel" hidden>
           <summary><span data-i18n="f10.title">Más opciones del menú del juego (F10)</span><span class="muted small" id="f10-count"></span></summary>
@@ -259,7 +259,7 @@
           </div>
         </div>
         <div class="panel">
-          <h3 data-i18n="st.settings">Archivo de ajustes (menú F1)</h3>
+          <h3 data-i18n="st.settings">Archivo de ajustes (menú F10)</h3>
           <div id="st-settings"></div>
         </div>
       </section>
@@ -359,9 +359,9 @@
             <p class="muted small" id="f1-own" data-i18n="f1.own" hidden></p>
             <div class="field"><label data-i18n="settings.fsrq">Calidad AMD FSR</label>
               <select data-key="VICTORY_MENU_FSR_QUALITY"><option value="quality" data-i18n="q.quality">Calidad</option><option value="balanced" data-i18n="q.balanced">Equilibrado</option><option value="performance" data-i18n="q.performance">Rendimiento</option></select></div>
-            <div class="field"><label data-i18n="s.fsrver">Versión de AMD FSR (3.1 es más rápida en RX 6000/7000 y algo menos nítida)</label>
-              <select data-key="VICTORY_FSR_VERSION" data-default=""><option value="" data-i18n="fsrver.auto">Automática</option><option value="3.1" data-i18n="fsrver.31">3.1 (más rápida, más suave)</option><option value="4" data-i18n="fsrver.4">4 (más nítida)</option></select></div>
-            <div class="field"><label data-i18n="settings.fg">Generación de fotogramas (imagen con FSR). Con menos de 30 FPS reales, lo rápido puede verse doble: ponla en Apagada</label>
+            <div class="field"><label data-i18n="s.fsrver">Versión de AMD FSR. Automática usa la más nueva que admite tu tarjeta: FSR 4 (ML) en RX 6000, 7000 y 9000; FSR 3.1 en las demás. En RX 6000/7000, FSR 4 se ve más nítido pero cuesta unos FPS; elige 3.1 si necesitas rendimiento.</label>
+              <select data-key="VICTORY_FSR_VERSION" data-default=""><option value="" data-i18n="fsrver.auto">Automática</option><option value="3.1" data-i18n="fsrver.31">3.1 (más rápida, más suave)</option><option value="4" data-i18n="fsrver.4">4 (más nítida; RX 6000 o más nueva)</option></select></div>
+            <div class="field"><label data-i18n="settings.fg">Generación de fotogramas (imagen con FSR). Con menos de 30 FPS reales, lo rápido puede verse doble: ponla en Apagada. La generación de fotogramas ML de FSR 4 y el ritmo de frames del driver son solo para RX 9000 (requisito de AMD); en RX 6000/7000 se usa la de FSR 3.1, que también funciona bien.</label>
               <select data-key="VICTORY_MENU_FRAMEGEN" data-default="2"><option value="0" data-i18n="off">Apagada</option><option value="2">2X</option></select></div>
             <div class="field"><label data-i18n="settings.aniso">Filtrado de texturas</label>
               <select data-key="VICTORY_ANISOTROPY" data-default="16"><option value="16" data-i18n="aniso.16">16x anisotrópico</option><option value="title" data-i18n="aniso.game">El del juego</option></select></div>
@@ -370,8 +370,6 @@
             <label class="switch"><input type="checkbox" data-key="VICTORY_FULLSCREEN" data-on="1" data-off=""><span></span><b data-i18n="s.full">Pantalla completa</b></label>
             <div class="field" id="texture-room-field"><label data-i18n="settings.room">Espacio para texturas (% de la VRAM)</label>
               <input type="range" id="texture-room" min="50" max="97" step="1"><span class="value" id="texture-room-v"></span></div>
-            <div class="field" id="texture-reserve-field"><label data-i18n="settings.reserve">Reserva de VRAM (MiB)</label>
-              <input type="range" id="texture-reserve" min="0" max="8192" step="256"><span class="value" id="texture-reserve-v"></span></div>
             <label class="switch" id="rt-switch" style="margin-top:14px"><input type="checkbox" id="ray-tracing"><span></span><b data-i18n="s.rt">Ray tracing</b></label>
             <p class="muted small" id="rt-note" data-i18n="settings.rtnote">Más calidad de luz, sombras y reflejos; cuesta unos 5 FPS. La primera vez prepara sus shaders.</p>
             <p class="muted small" id="rt-wins" data-i18n="settings.rtwins" hidden>El ray tracing está activado: el modo de prueba no se usa.</p>
@@ -411,6 +409,20 @@
             <p class="muted small" data-i18n="s.autoupdnote"></p>
             <label class="switch"><input type="checkbox" id="skip-prep"><span></span><b data-i18n="s.skip">Saltar preparación de shaders</b></label>
             <p class="muted small" data-i18n="s.skipnote"></p>
+          </div>
+
+          <div class="panel" id="ps5-panel">
+            <h3 data-i18n="g.preset">Preset de calidad</h3>
+            <div id="ps5-box" class="rec"></div>
+          </div>
+
+          <div class="panel" id="controls-panel">
+            <h3 data-i18n="ctl.title">Controles</h3>
+            <p class="muted small" data-i18n="ctl.note">Cambia teclas y ratón en el juego: F10 → Controles.</p>
+            <div class="row-buttons">
+              <button class="ghost" id="ctl-open" data-i18n="ctl.open">Abrir archivo</button>
+              <button class="ghost" id="ctl-reset" data-i18n="ctl.reset">Restaurar</button>
+            </div>
           </div>
 
           <div class="panel" id="input-panel">
@@ -457,7 +469,7 @@
             <div class="row-buttons">
               <button class="ghost" id="btn-reset" data-i18n="reset">Recomendado</button>
             </div>
-            <p class="muted small" id="settings-note" data-i18n="settings.note">Son los mismos ajustes que el menú F1 dentro del juego.</p>
+            <p class="muted small" id="settings-note" data-i18n="settings.note">Son los mismos ajustes que el menú F10 dentro del juego.</p>
             <p class="muted small" id="settings-version" hidden></p>
           </div>
 
@@ -596,5 +608,6 @@
     <div class="splash" id="splash" aria-hidden="true"><div class="splash-in"><img src="logo.png" alt="" width="176" height="176"><div class="splash-name">BY BOGDY</div><div class="splash-line"></div><div class="splash-xmas" data-i18n="xmas.splash">¡Feliz Navidad!</div></div></div>
   <div class="toast" id="toast" role="status" hidden></div>
   <script src="app.js"></script>
+  <script src="deps.js"></script>
 </body>
 </html>

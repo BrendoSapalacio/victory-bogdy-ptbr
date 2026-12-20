@@ -1,0 +1,42 @@
+name: Validar e compilar Launcher PT-BR
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'launcher/**'
+      - '.github/workflows/build-launcher.yml'
+  pull_request:
+    paths:
+      - 'launcher/**'
+      - '.github/workflows/build-launcher.yml'
+permissions:
+  contents: read
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: launcher/package-lock.json
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Verificar JavaScript
+        working-directory: launcher
+        run: node --check ui/app.js
+      - name: Instalar dependências
+        working-directory: launcher
+        run: npm ci
+      - name: Verificar Rust
+        working-directory: launcher/src-tauri
+        run: cargo check --locked
+      - name: Compilar launcher
+        working-directory: launcher
+        run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Victory-Bogdy-Launcher-2.2.0-PTBR
+          path: launcher/src-tauri/target/release/*.exe
+          if-no-files-found: error

@@ -23,4 +23,11 @@ install -m 0644 -- "$here/README.md" "$stage/README.md"
 install -m 0644 -- "$here/../NOTICE.md" "$stage/NOTICE.md"
 tar -C "$out" -czf "$out/$name.tar.gz" "$name"
 (cd "$out" && sha256sum "$name.tar.gz" > "$name.tar.gz.sha256")
+# The launcher's own update (2.2.0 on) takes the bare program and a one-record sidecar of its own:
+# release assets VIctory-Bogdy-Launcher-linux-x86_64 + SHA256-linux.txt (never a line in SHA256.txt,
+# which the Windows launchers 2.0.0 and 2.1.0 read as exactly one record).
+install -m 0755 -- "$program" "$out/VIctory-Bogdy-Launcher-linux-x86_64"
+(cd "$out" && sha256sum VIctory-Bogdy-Launcher-linux-x86_64 > SHA256-linux.txt)
 echo "$out/$name.tar.gz"
+echo "$out/VIctory-Bogdy-Launcher-linux-x86_64"
+echo "$out/SHA256-linux.txt"

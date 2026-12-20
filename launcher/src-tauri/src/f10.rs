@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+//! LEGACY (engines V2.4 to V2.8, which have no settings schema; V3.0 engines use [`crate::gamesettings`]).
+//!
 //! The rows of the game's own menu (F10, `settings.ini`) the Play page can set for a start
 //! (engine V2.4 on). Every option starts as "as in the game menu": nothing is sent, and the
 //! game keeps what its menu says. A chosen one goes to the engine as `VICTORY_F10_START`
@@ -33,7 +35,7 @@ pub struct Card {
     pub before_rdna: bool,
     /// A Radeon older than RDNA 2: no hardware ray tracing.
     pub before_rdna2: bool,
-    /// RX 9000: FSR 4.
+    /// RX 9000: FSR 4 frame generation, driver frame pacing, clean local shadows.
     pub rdna4: bool,
 }
 
@@ -55,6 +57,11 @@ impl Card {
         Card { radeon: true, before_rdna, before_rdna2, rdna4: four == Some('9') }
     }
 
+    /// Hardware ray tracing works on this card (a Radeon from RDNA 2 on).
+    pub fn can_ray_trace(self) -> bool {
+        self.has(Need::RayTracing)
+    }
+
     fn has(self, need: Need) -> bool {
         match need {
             Need::Any => true,
@@ -63,6 +70,12 @@ impl Card {
             Need::Rdna => self.radeon && !self.before_rdna,
 
         }
+    }
+
+    /// FSR 4 upscaling (FSR SDK 2.4: 4.1.2 on RX 6000, 7000 and 9000). The runtime has the
+    /// last word: where it does not offer 4, the engine runs 3.1.
+    pub fn fsr4_upscaling(self) -> bool {
+        self.radeon && !self.before_rdna2
     }
 }
 
@@ -86,6 +99,9 @@ const STRENGTH: &[&str] = &["strong", "medium", "weak", "off"];
 
 pub const RESOLUTION: &str = "resolution";
 
+/// LEGACY: the rows of engines without a settings schema (V2.4 up to V2.8). From V3.0 an engine ships
+/// `settings.schema.json` and the Play page is built from it ([`crate::gamesettings`]); a version with a
+/// schema never uses this list.
 pub const F10_OPTIONS: &[Option10] = &[
     row("picture", RESOLUTION, Need::Any, &["1280x720", "1920x1080", "1920x1200", "2560x1080", "2560x1440", "2560x1600", "3440x1440", "3840x1600", "3840x2160", "3840x2400", "5120x1440"]),
     row("picture", "display_mode", Need::Any, &["borderless", "windowed"]),
@@ -129,10 +145,10 @@ pub const F10_OPTIONS: &[Option10] = &[
     row("controller", "ds_strength_right", Need::Any, STRENGTH),
 ];
 
-/// Choices only some cards take within a row every card has: FSR 4 (RX 9000).
+/// Choices only some cards take within a row every card has: FSR 4 upscaling (RX 6000 on).
 fn value_works(key: &str, value: &str, card: Card) -> bool {
     match (key, value) {
-        ("fsr_version", "4") => card.rdna4,
+        ("fsr_version", "4") => card.fsr4_upscaling(),
         _ => true,
     }
 }
@@ -206,9 +222,12 @@ mod tests {
         assert!(has(rx9, "fsr_version", "4") && has(rx9, "antilag2", "on") && has(rx9, "ray_tracing", "full"));
         assert!(!has(rx9, "upscaler", "dlss") && !has(rx9, "reflex", "on") && !has(rx9, "dlss_preset", "K"), "no NVIDIA row or value is offered");
         let rx7 = radeon("AMD Radeon RX 7800 XT");
-        assert!(!has(rx7, "fsr_version", "4") && has(rx7, "fsr_version", "3.1"));
+        assert!(has(rx7, "fsr_version", "4") && has(rx7, "fsr_version", "3.1"), "FSR 4.1.2 upscaling on RX 7000");
+        let rx6 = radeon("AMD Radeon RX 6700 XT");
+        assert!(has(rx6, "fsr_version", "4") && has(rx6, "fsr_version", "3.1"), "FSR 4.1.2 upscaling on RX 6000");
         let rx5 = radeon("AMD Radeon RX 5700 XT");
         assert!(has(rx5, "antilag2", "on") && !has(rx5, "ray_tracing", "full"));
+        assert!(!has(rx5, "fsr_version", "4") && has(rx5, "fsr_version", "3.1"), "no FSR 4 before RX 6000");
         for old in ["Radeon RX 580 Series", "AMD Radeon RX Vega 64", "AMD Radeon(TM) Vega 8 Graphics", "AMD Radeon R9 200 Series"] {
             assert!(!has(radeon(old), "antilag2", "on") && !has(radeon(old), "ray_tracing", "off"), "{old}");
         }
@@ -231,6 +250,11 @@ mod tests {
         assert_eq!(plan(&picks, card, false), (Some("3440x1440".into()), Some("upscaler=xess;upscaler_mode=ultra quality;ray_tracing=lite".into())));
         assert_eq!(plan(&picks, card, true).1.as_deref(), Some("upscaler=xess;upscaler_mode=ultra quality"), "ray tracing off");
         assert_eq!(plan(&chosen(&[("upscaler", "dlss")]), card, false), (None, None));
+        let fsr4 = chosen(&[("fsr_version", "4")]);
+        for name in ["AMD Radeon RX 6700 XT", "AMD Radeon RX 7800 XT", "AMD Radeon RX 9060 XT"] {
+            assert_eq!(plan(&fsr4, radeon(name), false).1.as_deref(), Some("fsr_version=4"), "a saved FSR 4 is kept on {name}");
+        }
+        assert_eq!(plan(&fsr4, radeon("AMD Radeon RX 5700 XT"), false), (None, None), "RX 5000: no FSR 4");
     }
 
     #[test]

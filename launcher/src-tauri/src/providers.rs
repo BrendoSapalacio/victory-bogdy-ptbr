@@ -17,7 +17,7 @@ const D3D12_PACKAGE: &str = "9880aa91602dd51dd6cf7911a2bca7a2323513b15338573cde0
 const D3D12_ENTRY: &str = "build/native/bin/x64/D3D12Core.dll";
 const D3D12_FILE: &str = "8a23d826b25b4329522ff451cb52b7f2b34d7f2913cfeb878371ce8bd765fe2d";
 
-/// Pictures of the F1 menu that use AMD FSR, the only ones with frame generation.
+/// Pictures of the F10 menu that use AMD FSR, the only ones with frame generation.
 pub fn picture_has_fsr(picture: &str) -> bool {
     matches!(picture, "series-s-fsr" | "1080p-fsr")
 }
@@ -96,7 +96,7 @@ pub fn is_v25_or_later(tag: &str) -> bool {
     at_least(tag, (2, 5, 0))
 }
 
-fn at_least(tag: &str, min: (u64, u64, u64)) -> bool {
+pub(crate) fn at_least(tag: &str, min: (u64, u64, u64)) -> bool {
     let core = tag.strip_prefix('v').unwrap_or(tag);
     let core = core.split(['-', '+']).next().unwrap_or("");
     let parts: Vec<u64> = match core.split('.').map(str::parse).collect::<Result<_, _>>() {
@@ -444,7 +444,6 @@ pub async fn install_v20_runtime(client: &reqwest::Client, version: &Path) -> Re
 // installs system-wide (administrator: Windows asks), so it is fetched only when missing, from
 // Microsoft's permanent link, and run only when Windows says it is signed by Microsoft.
 
-const VC_REDIST_URL: &str = "https://aka.ms/vs/17/release/vc_redist.x64.exe";
 const VC_FILES: [&str; 3] = ["msvcp140.dll", "vcruntime140.dll", "vcruntime140_1.dll"];
 
 fn system32() -> PathBuf {
@@ -457,10 +456,25 @@ pub fn vc_runtime_missing_in(system: &Path) -> bool {
 }
 
 /// Missing both beside the program (a package may carry them app-local) and in Windows.
+/// Linux: Proton's own prefix carries the Visual C++ libraries. What `linux/play.sh` needs once instead
+/// is Microsoft's shader compiler (it stops without it): this repair's Linux counterpart, so the
+/// launcher fetches it the way Windows fetches the Visual C++ runtime ([`install_vc_runtime`]).
 #[cfg(not(launcher_windows))]
-pub fn vc_runtime_missing(_version: &Path) -> bool {
-    // Proton's own prefix carries the Visual C++ libraries; nothing to install.
-    false
+pub fn vc_runtime_missing(version: &Path) -> bool {
+    linux_compiler_missing(version)
+}
+
+/// Whether the package has `linux/setup.sh` and the compiler is in none of the places play.sh reads.
+#[cfg(not(launcher_windows))]
+fn linux_compiler_missing(version: &Path) -> bool {
+    use crate::platform;
+    if platform::setup_script(version).is_none() {
+        return false;
+    }
+    let Ok(private) = crate::private_dir() else { return false };
+    let prefix = platform::proton_prefix(&|k| std::env::var(k).ok(), &private);
+    let places = platform::compiler_places(version, &prefix, prefix.join("pfx").join("drive_c").is_dir());
+    !places.iter().any(|p| crate::engineprep::sha256_of(p).as_deref() == Some(platform::COMPILER_SHA256))
 }
 
 #[cfg(launcher_windows)]
@@ -475,7 +489,7 @@ pub fn vc_exit_ok(code: u32) -> bool {
 
 /// Windows' Authenticode verdict on `file`: valid and signed by Microsoft Corporation.
 #[cfg(launcher_windows)]
-fn signed_by_microsoft(file: &Path) -> bool {
+pub(crate) fn signed_by_microsoft(file: &Path) -> bool {
     use std::os::windows::process::CommandExt;
     let shell = system32().join(r"WindowsPowerShell\v1.0\powershell.exe");
     let script = "$s = Get-AuthenticodeSignature -LiteralPath $env:VICTORY_CHECK_FILE; if ($s.Status -eq 'Valid' -and $s.SignerCertificate.Subject -match '(^|, )O=Microsoft Corporation(,|$)') { exit 0 } else { exit 1 }";
@@ -489,59 +503,83 @@ fn signed_by_microsoft(file: &Path) -> bool {
 }
 
 /// Installs the Visual C++ runtime when missing (Windows asks for administrator rights).
+/// Linux: the package's own `linux/setup.sh --install-compiler` (it downloads Microsoft's cabinet over
+/// https, checks it and the compiler by SHA-256 and puts it beside the program; it needs `curl`,
+/// `cabextract` and `sha256sum`, and says which is missing).
 #[cfg(not(launcher_windows))]
-pub async fn install_vc_runtime(_client: &reqwest::Client, _version: &Path) -> Result<(), String> {
+pub async fn install_vc_runtime(_client: &reqwest::Client, version: &Path) -> Result<(), String> {
+    if !linux_compiler_missing(version) {
+        return Ok(());
+    }
+    let script = crate::platform::setup_script(version).ok_or("this version has no linux/setup.sh")?;
+    let shell = crate::pwsh().ok_or(crate::RUNNER_MISSING)?;
+    let private = crate::private_dir()?;
+    let logs = crate::runtime_logs_dir()?;
+    let dir = version.to_path_buf();
+    let output = tauri::async_runtime::spawn_blocking(move || {
+        let mut cmd = std::process::Command::new(shell);
+        crate::linux::leave_appimage(&mut cmd);
+        cmd.arg(&script)
+            .arg("--install-compiler")
+            .current_dir(&dir)
+            .envs(crate::platform::play_env(&private, &logs, None))
+            .stdin(std::process::Stdio::null())
+            .output()
+    })
+    .await
+    .map_err(|e| e.to_string())?
+    .map_err(|e| e.to_string())?;
+    if !output.status.success() || linux_compiler_missing(version) {
+        let why = crate::platform::setup_failure(&String::from_utf8_lossy(&output.stderr), &String::from_utf8_lossy(&output.stdout));
+        return Err(format!("Microsoft's shader compiler could not be installed (linux/setup.sh --install-compiler): {why}"));
+    }
     Ok(())
 }
 
+/// Installs the Visual C++ runtime when it is missing or older than [`crate::deps::VC_MIN`] (Windows asks for
+/// administrator rights). From Microsoft's permanent link (`aka.ms/vc14`), signature checked, the installer's own
+/// version not below the minimum, the result read again (version, not only presence); 3010 asks for a restart.
 #[cfg(launcher_windows)]
 pub async fn install_vc_runtime(client: &reqwest::Client, version: &Path) -> Result<(), String> {
-    if !vc_runtime_missing(version) {
+    use crate::deps::{self, VcState};
+    if !vc_runtime_missing(version) && !vc_runtime_old(version) {
         return Ok(());
     }
-    let mut response = client.get(VC_REDIST_URL).timeout(std::time::Duration::from_secs(180))
-        .send().await.and_then(reqwest::Response::error_for_status).map_err(|e| e.to_string())?;
-    let host_ok = response.url().host_str().is_some_and(|h| h.ends_with(".microsoft.com") || h == "aka.ms");
-    if response.url().scheme() != "https" || !host_ok {
-        return Err("Visual C++: unexpected download address".into());
+    let done = deps::run_microsoft_installer(client, deps::VC_URL, "vc_redist.x64.exe", "/install /quiet /norestart", Some(deps::VC_MIN), deps::vc_exit_ok)
+        .await
+        .map_err(|e| format!("Visual C++: {e}"))?;
+    let state = deps::vc_state(version, &system32(), deps::VC_MIN);
+    deps::log(&format!("Visual C++ installer ran (restart needed: {}); state now {state:?}", done.restart));
+    match state {
+        VcState::Fine(_) => Ok(()),
+        // A restart finishes the install: not a failure, said by the dependencies panel.
+        _ if done.restart => Ok(()),
+        VcState::Old(found) => Err(format!("Visual C++: still version {} after the installer (needs {}): a copy beside the program may be shadowing it", deps::ver_text(found), deps::ver_text(deps::VC_MIN))),
+        VcState::Missing => Err("Visual C++: still missing after the installer ran".into()),
     }
-    let mut bytes = Vec::new();
-    while let Some(chunk) = response.chunk().await.map_err(|e| e.to_string())? {
-        if bytes.len() + chunk.len() > 64 * 1024 * 1024 {
-            return Err("Visual C++: download exceeds the size limit".into());
-        }
-        bytes.extend_from_slice(&chunk);
-    }
-    let dir = std::env::temp_dir().join(format!("victory-vcredist-{}", std::process::id()));
-    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
-    let exe = dir.join("vc_redist.x64.exe");
-    std::fs::write(&exe, &bytes).map_err(|e| e.to_string())?;
-    // Held open with read-only sharing from the signature check until the run ends: nobody can
-    // write, rename or delete the checked file in between (the installer itself only reads it).
-    let lock = {
-        use std::os::windows::fs::OpenOptionsExt;
-        std::fs::OpenOptions::new().read(true).share_mode(0x1 /* FILE_SHARE_READ */).open(&exe).map_err(|e| e.to_string())?
-    };
-    let mut checked = Vec::new();
-    (&lock).read_to_end(&mut checked).map_err(|e| e.to_string())?;
-    let result = if checked != bytes {
-        Err("Visual C++: the downloaded installer changed on disk: nothing was run".to_string())
-    } else if !signed_by_microsoft(&exe) {
-        Err("Visual C++: the download is not signed by Microsoft: nothing was run".to_string())
-    } else {
-        let exe2 = exe.clone();
-        let run = tauri::async_runtime::spawn_blocking(move || crate::elevate::run_elevated(&exe2, "/install /quiet /norestart")).await.map_err(|e| e.to_string())?;
-        match run {
-            Ok(()) => Ok(()),
-            Err(e) if e.rsplit(' ').next().and_then(|c| c.parse().ok()).is_some_and(vc_exit_ok) => Ok(()),
-            Err(e) => Err(format!("Visual C++: {e}")),
-        }
-    };
-    drop(lock);
-    let _ = std::fs::remove_dir_all(&dir);
-    result
 }
 
+/// Present but older than the minimum (readable versions only): installed over, never blocks a start.
+#[cfg(launcher_windows)]
+pub fn vc_runtime_old(version: &Path) -> bool {
+    matches!(crate::deps::vc_state(version, &system32(), crate::deps::VC_MIN), crate::deps::VcState::Old(_))
+}
+#[cfg(not(launcher_windows))]
+pub fn vc_runtime_old(_version: &Path) -> bool {
+    false
+}
+
+/// The libraries of `tag` in `version` whose SHA-256 does not match what the program pins (names, for the
+/// dependencies panel): the catalog entry's own list, else V2.2's pins. Empty for a version that pins none.
+pub fn bundled_bad(tag: &str, version: &Path) -> Vec<String> {
+    if let Some(engine) = crate::catalog::entry(tag) {
+        return missing_base(version, &engine).into_iter().map(|(name, _)| name).collect();
+    }
+    if is_v22_or_later(tag) {
+        return v22_pins().into_iter().filter(|(name, hash)| !file_ok(&version.join(name), hash)).map(|(name, _)| name.to_string()).collect();
+    }
+    Vec::new()
+}
 /// The runtime out of Microsoft's package, both checked.
 fn runtime_from(package: &[u8], package_hash: &str, file_hash: &str) -> Result<Vec<u8>, String> {
     if sha256(package) != package_hash {

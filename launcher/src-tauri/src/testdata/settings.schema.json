@@ -1,0 +1,713 @@
+{
+  "schema": 1,
+  "engine": "3.0.0",
+  "file": "settings.ini",
+  "groups": [
+    {
+      "id": "display",
+      "label": {
+        "en": "Display",
+        "es": "Pantalla"
+      }
+    },
+    {
+      "id": "upscaling",
+      "label": {
+        "en": "Upscaling",
+        "es": "Escalado"
+      }
+    },
+    {
+      "id": "rt",
+      "label": {
+        "en": "Ray tracing",
+        "es": "Ray tracing"
+      }
+    },
+    {
+      "id": "textures",
+      "label": {
+        "en": "Textures and memory",
+        "es": "Texturas y memoria"
+      }
+    },
+    {
+      "id": "quality",
+      "label": {
+        "en": "Quality preset",
+        "es": "Preset de calidad"
+      }
+    },
+    {
+      "id": "game",
+      "label": {
+        "en": "Game",
+        "es": "Juego"
+      }
+    }
+  ],
+  "settings": [
+    {
+      "key": "picture_mode",
+      "group": "display",
+      "section": "picture",
+      "label": {
+        "en": "Picture mode",
+        "es": "Modo de imagen"
+      },
+      "about": {
+        "en": "About Picture mode",
+        "es": "Sobre Modo de imagen"
+      },
+      "type": "choice",
+      "values": [
+        "series-s-fsr",
+        "series-s",
+        "1080p-to-1440p",
+        "1080p-fsr",
+        "native-1440p",
+        "series-x"
+      ],
+      "value_labels": {
+        "en": {
+          "series-s-fsr": "Series S + FSR"
+        },
+        "es": {
+          "series-s-fsr": "Series S + FSR"
+        }
+      },
+      "offers": {},
+      "default": "default",
+      "layer_default": null,
+      "apply": "restart",
+      "restart_reason": "the console model is chosen when the game starts",
+      "requires": {
+        "rt": false,
+        "vendor": null
+      },
+      "force_env": "VICTORY_FORCE_PICTURE_MODE",
+      "alias_env": null,
+      "views": [
+        "launcher",
+        "f10",
+        "bm"
+      ],
+      "level": "basic",
+      "read_only": false,
+      "implies": {
+        "series-x": {
+          "upscaler": "off",
+          "ghost": "1"
+        },
+        "series-s": {
+          "frame_generation": "off",
+          "upscaler": "off"
+        }
+      }
+    },
+    {
+      "key": "hdr",
+      "group": "display",
+      "section": "picture",
+      "label": {
+        "en": "HDR",
+        "es": "HDR"
+      },
+      "about": {
+        "en": "About HDR",
+        "es": "Sobre HDR"
+      },
+      "type": "choice",
+      "values": [
+        "off",
+        "on",
+        "auto"
+      ],
+      "value_labels": {
+        "en": {},
+        "es": {}
+      },
+      "offers": {},
+      "default": "default",
+      "layer_default": null,
+      "apply": "restart",
+      "restart_reason": "the swap chain is made at start",
+      "requires": {
+        "rt": false,
+        "vendor": null
+      },
+      "force_env": "VICTORY_FORCE_HDR",
+      "alias_env": null,
+      "views": [
+        "launcher",
+        "f10",
+        "bm"
+      ],
+      "level": "basic",
+      "read_only": false,
+      "implies": {}
+    },
+    {
+      "key": "vsync",
+      "group": "display",
+      "section": "picture",
+      "label": {
+        "en": "V-Sync",
+        "es": "V-Sync"
+      },
+      "about": {
+        "en": "About V-Sync",
+        "es": "Sobre V-Sync"
+      },
+      "type": "choice",
+      "values": [
+        "off",
+        "on"
+      ],
+      "value_labels": {
+        "en": {
+          "off": "off"
+        },
+        "es": {
+          "off": "no"
+        }
+      },
+      "offers": {},
+      "default": "default",
+      "layer_default": null,
+      "apply": "live",
+      "restart_reason": null,
+      "requires": {
+        "rt": false,
+        "vendor": null
+      },
+      "force_env": "VICTORY_FORCE_VSYNC",
+      "alias_env": null,
+      "views": [
+        "launcher",
+        "f10",
+        "bm"
+      ],
+      "level": "basic",
+      "read_only": false,
+      "implies": {}
+    },
+    {
+      "key": "upscaler",
+      "group": "upscaling",
+      "section": "upscaling",
+      "label": {
+        "en": "Upscaler",
+        "es": "Escalador"
+      },
+      "about": {
+        "en": "About Upscaler",
+        "es": "Sobre Escalador"
+      },
+      "type": "choice",
+      "values": [
+        "off",
+        "fsr",
+        "xess"
+      ],
+      "value_labels": {
+        "en": {},
+        "es": {}
+      },
+      "offers": {},
+      "default": "default",
+      "layer_default": null,
+      "apply": "reset",
+      "restart_reason": null,
+      "requires": {
+        "rt": false,
+        "vendor": null
+      },
+      "force_env": "VICTORY_FORCE_UPSCALER",
+      "alias_env": null,
+      "views": [
+        "launcher",
+        "f10",
+        "bm"
+      ],
+      "level": "basic",
+      "read_only": false,
+      "implies": {}
+    },
+    {
+      "key": "frame_generation",
+      "group": "upscaling",
+      "section": "picture",
+      "label": {
+        "en": "Frame generation",
+        "es": "Generación de fotogramas"
+      },
+      "about": {
+        "en": "About Frame generation",
+        "es": "Sobre Generación de fotogramas"
+      },
+      "type": "choice",
+      "values": [
+        "off",
+        "2x",
+        "3x",
+        "4x",
+        "6x"
+      ],
+      "value_labels": {
+        "en": {},
+        "es": {}
+      },
+      "offers": {
+        "amd": [
+          "off",
+          "2x"
+        ]
+      },
+      "default": "default",
+      "layer_default": "off",
+      "apply": "live",
+      "restart_reason": null,
+      "requires": {
+        "rt": false,
+        "vendor": "amd"
+      },
+      "force_env": "VICTORY_FORCE_FRAME_GENERATION",
+      "alias_env": "BOGDY_FRAME_GENERATION",
+      "views": [
+        "launcher",
+        "f10",
+        "bm"
+      ],
+      "level": "basic",
+      "read_only": false,
+      "implies": {}
+    },
+    {
+      "key": "frame_generator",
+      "group": "upscaling",
+      "section": "picture",
+      "label": {
+        "en": "Frame generator",
+        "es": "Generador de fotogramas"
+      },
+      "about": {
+        "en": "About Frame generator",
+        "es": "Sobre Generador de fotogramas"
+      },
+      "type": "choice",
+      "values": [
+        "dlss",
+        "fsr",
+        "xess"
+      ],
+      "value_labels": {
+        "en": {},
+        "es": {}
+      },
+      "offers": {
+        "amd": [
+          "fsr",
+          "xess"
+        ]
+      },
+      "default": "default",
+      "layer_default": null,
+      "apply": "live",
+      "restart_reason": null,
+      "requires": {
+        "rt": false,
+        "vendor": "amd"
+      },
+      "force_env": "VICTORY_FORCE_FRAME_GENERATOR",
+      "alias_env": null,
+      "views": [
+        "launcher",
+        "f10",
+        "bm"
+      ],
+      "level": "basic",
+      "read_only": false,
+      "implies": {}
+    },
+    {
+      "key": "ray_tracing",
+      "group": "rt",
+      "section": "rt",
+      "label": {
+        "en": "Ray tracing level",
+        "es": "Nivel de ray tracing"
+      },
+      "about": {
+        "en": "About Ray tracing level",
+        "es": "Sobre Nivel de ray tracing"
+      },
+      "type": "choice",
+      "values": [
+        "off",
+        "lite",
+        "full"
+      ],
+      "value_labels": {
+        "en": {},
+        "es": {}
+      },
+      "offers": {},
+      "default": "default",
+      "layer_default": null,
+      "apply": "restart",
+      "restart_reason": "the ray tracing pipelines are made at start",
+      "requires": {
+        "rt": true,
+        "vendor": "amd"
+      },
+      "force_env": "VICTORY_FORCE_RAY_TRACING",
+      "alias_env": null,
+      "views": [
+        "launcher",
+        "f10",
+        "bm"
+      ],
+      "level": "basic",
+      "read_only": false,
+      "implies": {}
+    },
+    {
+      "key": "texture_preset",
+      "group": "textures",
+      "section": "textures",
+      "label": {
+        "en": "Texture quality",
+        "es": "Calidad de texturas"
+      },
+      "about": {
+        "en": "About Texture quality",
+        "es": "Sobre Calidad de texturas"
+      },
+      "type": "choice",
+      "values": [
+        "max",
+        "balanced",
+        "8gb"
+      ],
+      "value_labels": {
+        "en": {},
+        "es": {}
+      },
+      "offers": {},
+      "default": "default",
+      "layer_default": null,
+      "apply": "live",
+      "restart_reason": null,
+      "requires": {
+        "rt": false,
+        "vendor": null
+      },
+      "force_env": "VICTORY_FORCE_TEXTURE_PRESET",
+      "alias_env": null,
+      "views": [
+        "launcher",
+        "f10",
+        "bm"
+      ],
+      "level": "basic",
+      "read_only": false,
+      "implies": {
+        "balanced": {
+          "texture_detail": "full",
+          "vram_target": "80%"
+        },
+        "8gb": {
+          "texture_detail": "1 level down",
+          "vram_target": "75%"
+        },
+        "max": {
+          "texture_detail": "full",
+          "vram_target": "88%"
+        }
+      }
+    },
+    {
+      "key": "texture_detail",
+      "group": "textures",
+      "section": "textures",
+      "label": {
+        "en": "Texture detail",
+        "es": "Detalle de texturas"
+      },
+      "about": {
+        "en": "About Texture detail",
+        "es": "Sobre Detalle de texturas"
+      },
+      "type": "choice",
+      "values": [
+        "full",
+        "1 level down",
+        "2 levels down"
+      ],
+      "value_labels": {
+        "en": {},
+        "es": {}
+      },
+      "offers": {},
+      "default": "default",
+      "layer_default": null,
+      "apply": "live",
+      "restart_reason": null,
+      "requires": {
+        "rt": false,
+        "vendor": null
+      },
+      "force_env": "VICTORY_FORCE_TEXTURE_DETAIL",
+      "alias_env": null,
+      "views": [
+        "launcher",
+        "f10",
+        "bm"
+      ],
+      "level": "advanced",
+      "read_only": false,
+      "implies": {}
+    },
+    {
+      "key": "vram_target",
+      "group": "textures",
+      "section": "textures",
+      "label": {
+        "en": "Card memory target",
+        "es": "Objetivo de VRAM"
+      },
+      "about": {
+        "en": "About Card memory target",
+        "es": "Sobre Objetivo de VRAM"
+      },
+      "type": "choice",
+      "values": [
+        "60%",
+        "70%",
+        "75%",
+        "80%",
+        "88%"
+      ],
+      "value_labels": {
+        "en": {},
+        "es": {}
+      },
+      "offers": {},
+      "default": "default",
+      "layer_default": null,
+      "apply": "restart",
+      "restart_reason": "the budget is set at start",
+      "requires": {
+        "rt": false,
+        "vendor": null
+      },
+      "force_env": "VICTORY_FORCE_VRAM_TARGET",
+      "alias_env": null,
+      "views": [
+        "launcher",
+        "f10",
+        "bm"
+      ],
+      "level": "advanced",
+      "read_only": false,
+      "implies": {}
+    },
+    {
+      "key": "bogdy_preset",
+      "group": "quality",
+      "section": "quality",
+      "label": {
+        "en": "PS5 preset",
+        "es": "Preset PS5"
+      },
+      "about": {
+        "en": "About PS5 preset",
+        "es": "Sobre Preset PS5"
+      },
+      "type": "choice",
+      "values": [
+        "off",
+        "ps5"
+      ],
+      "value_labels": {
+        "en": {},
+        "es": {}
+      },
+      "offers": {},
+      "default": "default",
+      "layer_default": null,
+      "apply": "live",
+      "restart_reason": null,
+      "requires": {
+        "rt": false,
+        "vendor": "amd"
+      },
+      "force_env": "VICTORY_FORCE_BOGDY_PRESET",
+      "alias_env": null,
+      "views": [
+        "launcher",
+        "f10",
+        "bm"
+      ],
+      "level": "basic",
+      "read_only": false,
+      "implies": {}
+    },
+    {
+      "key": "weather_fix",
+      "group": "game",
+      "section": "game",
+      "label": {
+        "en": "Dynamic weather fix",
+        "es": "Arreglo del clima"
+      },
+      "about": {
+        "en": "About Dynamic weather fix",
+        "es": "Sobre Arreglo del clima"
+      },
+      "type": "choice",
+      "values": [
+        "off",
+        "on"
+      ],
+      "value_labels": {
+        "en": {},
+        "es": {}
+      },
+      "offers": {},
+      "default": "default",
+      "layer_default": null,
+      "apply": "live",
+      "restart_reason": null,
+      "requires": {
+        "rt": false,
+        "vendor": null
+      },
+      "force_env": "VICTORY_FORCE_WEATHER_FIX",
+      "alias_env": null,
+      "views": [
+        "launcher",
+        "f10",
+        "bm"
+      ],
+      "level": "expert",
+      "read_only": false,
+      "implies": {}
+    },
+    {
+      "key": "engine_version",
+      "group": "game",
+      "section": "game",
+      "label": {
+        "en": "Engine version",
+        "es": "Versión del motor"
+      },
+      "about": {
+        "en": "About Engine version",
+        "es": "Sobre Versión del motor"
+      },
+      "type": "info",
+      "values": [],
+      "value_labels": {
+        "en": {},
+        "es": {}
+      },
+      "offers": {},
+      "default": "default",
+      "layer_default": null,
+      "apply": "live",
+      "restart_reason": null,
+      "requires": {
+        "rt": false,
+        "vendor": null
+      },
+      "force_env": "VICTORY_FORCE_ENGINE_VERSION",
+      "alias_env": null,
+      "views": [
+        "launcher",
+        "f10",
+        "bm"
+      ],
+      "level": "basic",
+      "read_only": true,
+      "implies": {}
+    },
+    {
+      "key": "internal_flag",
+      "group": "game",
+      "section": "game",
+      "label": {
+        "en": "Internal flag",
+        "es": "Marca interna"
+      },
+      "about": {
+        "en": "About Internal flag",
+        "es": "Sobre Marca interna"
+      },
+      "type": "choice",
+      "values": [
+        "off",
+        "on"
+      ],
+      "value_labels": {
+        "en": {},
+        "es": {}
+      },
+      "offers": {},
+      "default": "default",
+      "layer_default": null,
+      "apply": "live",
+      "restart_reason": null,
+      "requires": {
+        "rt": false,
+        "vendor": null
+      },
+      "force_env": "VICTORY_FORCE_INTERNAL_FLAG",
+      "alias_env": null,
+      "views": [],
+      "level": "hidden",
+      "read_only": false,
+      "implies": {}
+    },
+    {
+      "key": "f10_only",
+      "group": "game",
+      "section": "game",
+      "label": {
+        "en": "Only in F10",
+        "es": "Solo en F10"
+      },
+      "about": {
+        "en": "About Only in F10",
+        "es": "Sobre Solo en F10"
+      },
+      "type": "choice",
+      "values": [
+        "off",
+        "on"
+      ],
+      "value_labels": {
+        "en": {},
+        "es": {}
+      },
+      "offers": {},
+      "default": "default",
+      "layer_default": null,
+      "apply": "live",
+      "restart_reason": null,
+      "requires": {
+        "rt": false,
+        "vendor": null
+      },
+      "force_env": "VICTORY_FORCE_F10_ONLY",
+      "alias_env": null,
+      "views": [
+        "f10"
+      ],
+      "level": "basic",
+      "read_only": false,
+      "implies": {}
+    }
+  ]
+}

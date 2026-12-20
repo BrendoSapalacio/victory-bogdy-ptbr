@@ -12,10 +12,8 @@ const STRINGS = {
     'pic.game': 'Como en el menú del juego (F10)', 'pic.1440': '1440p (escena 1080p)', 'pic.native': '1440p nativo', 'pic.fsr': 'Series S + AMD FSR · recomendado',
     'pic.s': 'Series S sin FSR', 'pic.x': 'Series X (por defecto del juego)', 'pic.1080fsr': '1440p (escena 1080p) + AMD FSR (+FG)',
     'play.quality': 'Calidad de imagen', 'q.perf': 'Rendimiento (AMD FSR)', 'q.native': 'Calidad (nativa, menos FPS)', 'q.native22': 'Calidad (FSR Calidad, 1/1.5)',
-    'play.amdProfile': 'Perfil AMD', 'play.amdDefault': 'Estándar', 'play.amdNitidez': 'Nitidez',
-    'play.amdProfileNote': 'Texturas más nítidas, con reverberación de convolución desactivada. Si notas el volumen del teléfono bajo en las llamadas, prueba el perfil Estándar (sin comprobar en partida).',
     'play.ultrawide': 'Ultrapanorámico (21:9, 32:9)', 'play.ultrawideAuto': 'Auto: en pantallas más anchas que 16:9', 'play.ultrawideOn': 'Sí: la forma de tu pantalla', 'play.ultrawideOff': 'No', 'play.ultrawideNote': 'Una resolución que elijas en el menú F10 se usa exacta y manda sobre la de «Imagen» hasta que cambies la imagen aquí.',
-    'play.vehicleCamera': 'Centrado de cámara del vehículo', 'play.cameraGame': 'Usar el ajuste de F1', 'play.cameraAuto': 'Automático', 'play.cameraOn': 'Activado', 'play.cameraOff': 'Desactivado',
+    'play.vehicleCamera': 'Centrado de cámara del vehículo', 'play.cameraGame': 'Usar el ajuste de F10', 'play.cameraAuto': 'Automático', 'play.cameraOn': 'Activado', 'play.cameraOff': 'Desactivado',
     's.rt': 'Ray tracing', 'play.fg': 'Generación de fotogramas', 'fg.fsr': 'AMD FSR 2X', 'fg.xess': 'XeSS', 'fg.off': 'Apagada', 'settings.rtnote': 'Más calidad de luz, sombras y reflejos; cuesta unos 5 FPS. La primera vez prepara sus shaders.',
     'settings.rtwins': 'El ray tracing está activado: el modo de prueba no se usa.', 'settings.rtmissing': 'La versión elegida no tiene ningún interruptor de ray tracing que el launcher pueda activar.',
     rtPreparing: 'Ray tracing: primero se preparan sus shaders (puede tardar unos minutos), luego arranca el juego.',
@@ -26,15 +24,15 @@ const STRINGS = {
     'tables.copied': 'Tablas BCPack encontradas y colocadas: ', 'tables.ok': 'Tablas BCPack correctas.', 'tables.invalid': 'Ese archivo no es una tabla BCPack válida (tamaño o contenido). Elige tu archivo bcpack-tables.bin.', 'tables.missing': 'No se encontraron tus tablas BCPack. No vienen con el proyecto (no se pueden redistribuir): necesitas tu propio archivo bcpack-tables.bin. Déjalo en Descargas, el Escritorio, Documentos o la carpeta del juego y pulsa «Buscar», o elígelo con «Elegir…».',
     'open.game': 'Abrir juego', 'open.versions': 'Abrir versiones', 'open.logs': 'Abrir registros',
     'settings.picture': 'Imagen y texturas', 'settings.fsrq': 'Calidad AMD FSR', 'q.quality': 'Calidad', 'q.balanced': 'Equilibrado',
-    'q.performance': 'Rendimiento', 'settings.fg': 'Generación de fotogramas (imagen con FSR). Con menos de 30 FPS reales, lo rápido puede verse doble: ponla en Apagada', off: 'Apagada',
+    'q.performance': 'Rendimiento', 'settings.fg': 'Generación de fotogramas (imagen con FSR). Con menos de 30 FPS reales, lo rápido puede verse doble: ponla en Apagada. La generación de fotogramas ML de FSR 4 y el ritmo de frames del driver son solo para RX 9000 (requisito de AMD); en RX 6000/7000 se usa la de FSR 3.1, que también funciona bien.', off: 'Apagada',
     'settings.aniso': 'Filtrado de texturas', 'aniso.game': 'El del juego', 'aniso.16': '16x anisotrópico',
-    'settings.room': 'Espacio para texturas (% de la VRAM)', 'settings.reserve': 'Reserva de VRAM (MiB)',
+    'settings.room': 'Espacio para texturas (% de la VRAM)',
     'mem.title': 'Memoria (VRAM y RAM)', 'mem.auto': 'VRAM automática (la que decide el juego; recomendado)', 'mem.vram': 'Objetivo de VRAM (% de la memoria de la tarjeta que puede usar el juego)', 'mem.risk': 'Por encima del 88 % la tarjeta puede quedarse sin memoria: riesgo de cuelgue del juego o de la gráfica (pantalla negra, reinicio del controlador). Úsalo bajo tu responsabilidad.', 'mem.kept': 'Texturas finas guardadas (MB; 0 = automático, 1024)', 'mem.stream': 'Presupuesto de streaming (MB; 0 = el del juego, solo puede bajarlo)', 'mem.inflate': 'RAM para datos de streaming descomprimidos (MB; 0 = automático según tu RAM)', 'mem.note': 'Se aplican al pulsar JUGAR en V2.2 y posteriores. Valores fuera de rango no se guardan.', 'mem.reset': 'Restablecer memoria', 'mem.card': 'Tarjeta: {mb} MB de VRAM. Si lo ajustas a mano, recomendado: {pct} %.', 'mem.cardunknown': 'No se pudo leer la VRAM de la tarjeta. Recomendado: {pct} %.', 'mem.range': 'Fuera de rango: {min}-{max} MB, o 0 para automático.',
     'settings.game.h': 'Juego', 's.fps': 'FPS arriba', 's.panel': 'Panel de estadísticas', 's.full': 'Pantalla completa',
     's.mouse': 'Capturar ratón', 's.ime': 'Teclado en inglés', 's.discord': 'Discord Rich Presence',
     's.build': 'Compilación para tu procesador', 'build.auto': 'Automática (recomendado)', 'build.zen2': 'AMD Zen 2 o posterior', 'build.generic': 'Genérica (Intel y AMD anteriores)',
     'build.again': 'Guardado. Para aplicarlo, quita e instala otra vez la versión.', updateNow: 'Actualizar ahora', updating: 'Descargando el launcher…',
-    's.skip': 'Saltar preparación de shaders', reset: 'Recomendado', 'settings.note': 'Son los mismos ajustes que el menú F1 dentro del juego.',
+    's.skip': 'Saltar preparación de shaders', reset: 'Recomendado', 'settings.note': 'Son los mismos ajustes que el menú F10 dentro del juego.',
     'news.title': 'Noticias',
     install: 'Instalar', installed: 'Instalada', remove: 'Quitar', notes: 'Notas de la versión', beta: 'BETA', release: 'RELEASE',
     noZip: 'Sin paquete verificable', downloading: 'Descargando', extracting: 'Comprobando y descomprimiendo',
@@ -50,10 +48,8 @@ const STRINGS = {
     'pic.game': 'As the in-game menu says (F10)', 'pic.1440': '1440p (1080p scene)', 'pic.native': 'Native 1440p', 'pic.fsr': 'Series S + AMD FSR · recommended',
     'pic.s': 'Series S without FSR', 'pic.x': 'Series X (game default)', 'pic.1080fsr': '1440p (1080p scene) + AMD FSR (+FG)',
     'play.quality': 'Image quality', 'q.perf': 'Performance (AMD FSR)', 'q.native': 'Quality (native, fewer FPS)', 'q.native22': 'Quality (FSR Quality, 1/1.5)',
-    'play.amdProfile': 'AMD profile', 'play.amdDefault': 'Standard', 'play.amdNitidez': 'Nitidez',
-    'play.amdProfileNote': 'Sharper textures with convolution reverb disabled. If the phone volume in calls sounds low, try the Standard profile (not verified in game).',
     'play.ultrawide': 'Ultrawide (21:9, 32:9)', 'play.ultrawideAuto': 'Auto: on screens wider than 16:9', 'play.ultrawideOn': 'On: your screen\u2019s shape', 'play.ultrawideOff': 'Off', 'play.ultrawideNote': 'A resolution you pick in the F10 menu is used exactly and wins over the \u201cPicture\u201d one until you change the picture here.',
-    'play.vehicleCamera': 'Vehicle camera auto-center', 'play.cameraGame': 'Use the F1 setting', 'play.cameraAuto': 'Automatic', 'play.cameraOn': 'On', 'play.cameraOff': 'Off',
+    'play.vehicleCamera': 'Vehicle camera auto-center', 'play.cameraGame': 'Use the F10 setting', 'play.cameraAuto': 'Automatic', 'play.cameraOn': 'On', 'play.cameraOff': 'Off',
     's.rt': 'Ray tracing', 'play.fg': 'Frame generation', 'fg.fsr': 'AMD FSR 2X', 'fg.xess': 'XeSS', 'fg.off': 'Off', 'settings.rtnote': 'Better light, shadows and reflections; costs about 5 FPS. The first time it prepares its shaders.',
     'settings.rtwins': 'Ray tracing is on: the test mode is not used.', 'settings.rtmissing': 'The chosen version has no ray tracing switch the launcher could turn on.',
     rtPreparing: 'Ray tracing: its shaders are prepared first (this can take a few minutes), then the game starts.',
@@ -64,15 +60,15 @@ const STRINGS = {
     'tables.copied': 'BCPack tables found and put in place: ', 'tables.ok': 'BCPack tables are fine.', 'tables.invalid': 'That file is not a valid BCPack table file (size or content). Choose your bcpack-tables.bin.', 'tables.missing': 'Your BCPack tables were not found. They do not come with the project (they cannot be redistributed): you need your own bcpack-tables.bin. Leave it in Downloads, Desktop, Documents or the game folder and press Find, or pick it with Choose….',
     'open.game': 'Open game', 'open.versions': 'Open versions', 'open.logs': 'Open logs',
     'settings.picture': 'Picture and textures', 'settings.fsrq': 'AMD FSR quality', 'q.quality': 'Quality', 'q.balanced': 'Balanced',
-    'q.performance': 'Performance', 'settings.fg': 'Frame generation (FSR picture). Below 30 real FPS fast things can look double: set it to Off', off: 'Off',
+    'q.performance': 'Performance', 'settings.fg': 'Frame generation (FSR picture). Below 30 real FPS fast things can look double: set it to Off. FSR 4 ML frame generation and driver frame pacing are RX 9000 only (AMD requirement); RX 6000/7000 use FSR 3.1 frame generation, which also works well.', off: 'Off',
     'settings.aniso': 'Texture filtering', 'aniso.game': "The game's own", 'aniso.16': '16x anisotropic',
-    'settings.room': 'Room for textures (% of VRAM)', 'settings.reserve': 'VRAM reserve (MiB)',
+    'settings.room': 'Room for textures (% of VRAM)',
     'mem.title': 'Memory (VRAM and RAM)', 'mem.auto': 'Automatic VRAM (the game decides; recommended)', 'mem.vram': 'VRAM target (% of the card memory the game may use)', 'mem.risk': 'Above 88 % the card can run out of memory: risk of a game or graphics hang (black screen, driver reset). Use at your own risk.', 'mem.kept': 'Kept fine textures (MB; 0 = automatic, 1024)', 'mem.stream': 'Streaming budget (MB; 0 = the game’s own, can only lower it)', 'mem.inflate': 'RAM for decompressed streaming data (MB; 0 = automatic by your RAM)', 'mem.note': 'Applied when you press PLAY on V2.2 and later. Out-of-range values are not saved.', 'mem.reset': 'Reset memory', 'mem.card': 'Card: {mb} MB of VRAM. If you set it by hand, recommended: {pct} %.', 'mem.cardunknown': 'The card’s VRAM could not be read. Recommended: {pct} %.', 'mem.range': 'Out of range: {min}-{max} MB, or 0 for automatic.',
     'settings.game.h': 'Game', 's.fps': 'FPS at the top', 's.panel': 'Stats panel', 's.full': 'Fullscreen',
     's.mouse': 'Capture the mouse', 's.ime': 'English keyboard', 's.discord': 'Discord Rich Presence',
     's.build': 'Build for your processor', 'build.auto': 'Automatic (recommended)', 'build.zen2': 'AMD Zen 2 or newer', 'build.generic': 'Generic (Intel and older AMD)',
     'build.again': 'Saved. To apply it, remove the version and install it again.', updateNow: 'Update now', updating: 'Downloading the launcher…',
-    's.skip': 'Skip shader preparation', reset: 'Recommended', 'settings.note': 'These are the same settings as the in-game F1 menu.',
+    's.skip': 'Skip shader preparation', reset: 'Recommended', 'settings.note': 'These are the same settings as the in-game F10 menu.',
     'news.title': 'News',
     install: 'Install', installed: 'Installed', remove: 'Remove', notes: 'Release notes', beta: 'BETA', release: 'RELEASE',
     noZip: 'No verifiable package', downloading: 'Downloading', extracting: 'Checking and extracting',
@@ -345,8 +341,42 @@ Object.assign(STRINGS.pt, {
   '1080p-fsr':'1440p (cena em 1080p) + AMD FSR (+FG)', '1080p-to-1440p':'1440p (cena em 1080p)', 'native-1440p':'1440p nativo', 'series-s':'Series S sem FSR', 'series-s-fsr':'Series S + AMD FSR', 'series-x':'Series X (padrão do jogo)',
 });
 
-let lang = (() => { try { return localStorage.getItem('lang') || 'pt'; } catch { return 'pt'; } })();
-const t = (k) => STRINGS[lang][k] ?? STRINGS.en[k] ?? STRINGS.es[k] ?? k;
+
+Object.assign(STRINGS.pt, {
+  'ps5.name':'Preset PS5 (qualidade)', 'ps5.on':'Ativado', 'ps5.off':'Desativado',
+  'ps5.tip':'Preset de qualidade para placas com 12 GB ou mais: usa mais VRAM e não aumenta os FPS. Apenas eleva as configurações; nunca as reduz.',
+  'ps5.needs':'Requer V2.8 ou posterior: selecione essa versão para ativar.',
+  'ps5.lowvram':'Sua placa tem {gb} GB de VRAM. Com menos de 12 GB, pode ficar sem memória (engasgos ou texturas atrasadas). Mesmo assim, você pode usar.',
+  'ps5.asklow':'Sua placa tem {gb} GB de VRAM e o preset PS5 foi pensado para 12 GB ou mais. Deseja ativá-lo mesmo assim?',
+  'g.preset':'Preset de qualidade', 'ctl.title':'Controles',
+  'ctl.note':'Altere as teclas e o mouse no jogo: F10 → Controles. A partir da V2.8, seus controles ficam salvos em um único arquivo e são mantidos ao atualizar a versão.',
+  'ctl.open':'Abrir arquivo', 'ctl.reset':'Restaurar',
+  'ctl.ask':'Restaurar os controles de fábrica? Será criada uma cópia (bindings.ini.bak), e o jogo criará os controles padrão ao iniciar.',
+  'ctl.done':'Controles restaurados: uma cópia foi salva em bindings.ini.bak.',
+  'ctl.none':'Nenhum controle foi alterado: os padrões já estão ativos.',
+  'gs.title':'Configurações do jogo', 'gs.advanced':'Avançado', 'gs.default':'Padrão',
+  'gs.note':'Estas são as mesmas configurações do menu F10 do jogo e do mesmo arquivo (settings.ini): o que você alterar aqui aparecerá no F10, e vice-versa. Com o jogo aberto, as alterações são aplicadas imediatamente ou na próxima inicialização.',
+  'gs.origin.file':'sua escolha', 'gs.origin.default':'padrão', 'gs.origin.forced':'forçado', 'gs.origin.suggested':'sugerido', 'gs.origin.preset':'por um preset',
+  'gs.locked':'BLOQUEADO', 'gs.pending':'na próxima inicialização', 'gs.restart':'ao reiniciar', 'gs.inuse':'em uso',
+  'gs.toast.pending':'Salvo: será aplicado na próxima inicialização.', 'gs.toast.sent':'Enviado ao jogo: será aplicado assim que for recebido.', 'gs.toast.applied':'Aplicado no jogo.',
+  'gs.ps5.on':'Ativado: o jogo está usando o preset PS5.', 'gs.ps5.off':'Desativado (desligado explicitamente).',
+  'gs.rt.note':'Atalho para a configuração “Nível de ray tracing”: ativado = completo; desativado = sem ray tracing.',
+  'gs.missing':'Faltam textos desta configuração em um idioma; será exibido o outro idioma.',
+  'f10.v.pt':'Português (Brasil)',
+});
+
+let lang = (() => {
+  try {
+    const saved = String(localStorage.getItem('lang') || 'es').trim().toLowerCase();
+    if (saved === 'pt' || saved.startsWith('pt-')) return 'pt';
+    if (saved === 'en' || saved.startsWith('en-')) return 'en';
+    return 'es';
+  } catch { return 'es'; }
+})();
+const t = (k) => (STRINGS[lang] || STRINGS.es)[k] ?? STRINGS.es[k] ?? k;
+// Linux: the `.linux` twin of a text that names Windows, when there is one.
+// Called only after the page has its state (`state` is declared further down, before any drawing).
+const tp = (k) => (state?.platform === 'linux' && (STRINGS[lang][`${k}.linux`] ?? STRINGS.es[`${k}.linux`]) ? t(`${k}.linux`) : t(k));
 
 // Safe start after a crash (V2.4 on).
 Object.assign(STRINGS.es, {
@@ -370,6 +400,79 @@ Object.assign(STRINGS.en, {
   's.autoupd': 'Update the launcher automatically', 's.autoupdnote': 'On opening and every few hours it looks for a new launcher on the project web; it installs only the stable one whose SHA-256 matches, and if the new one does not start it goes back to the previous one. Off, it only tells you.', 'autoupd.now': 'There is a new launcher {v}, updating…', 'autoupd.fail': 'The launcher could not update itself: ',
   'lvl.shadows': 'Clean local shadows (RX 9000)', 'lvl.shadowsnote': 'Avoids blocky shadows indoors; lamp shadows will have less detail. It applies only when you set the Medium or High level; turned off, those levels leave that option alone.',
   'lvl.ask': 'Set the {level} level? It changes: {changes}. If the picture changes, pipelines have to be prepared again.',
+});
+
+// Driver advice by Radeon family and the Adrenalin tip (launcher 2.2.0).
+Object.assign(STRINGS.es, {
+  'fix.driver.rdna4': 'Tu driver es anterior a 2025. Para RX 9000: Adrenalin 26.10.1 o posterior (recomendado 26.12.1, del 16-12-2026), desde amd.com/support.',
+  'fix.driver.rdna3': 'Tu driver es anterior a 2025. Para RX 7000: recomendado Adrenalin 26.12.1 (16-12-2026) o posterior, desde amd.com/support.',
+  'fix.driver.rdna12': 'Tu driver es anterior a 2025. Para RX 5000/6000: instala el último que AMD ofrezca para tu tarjeta (amd.com/support).',
+  'tip.adrenalin': 'Consejo: apaga AFMF, HYPR-RX, RSR y Radeon Anti-Lag en Adrenalin para este juego: el juego ya trae FSR FG y Anti-Lag 2.',
+});
+Object.assign(STRINGS.en, {
+  'fix.driver.rdna4': 'Your driver is from before 2025. For RX 9000: Adrenalin 26.10.1 or newer (26.12.1, Dec 16 2026, recommended), from amd.com/support.',
+  'fix.driver.rdna3': 'Your driver is from before 2025. For RX 7000: Adrenalin 26.12.1 (Dec 16 2026) or newer recommended, from amd.com/support.',
+  'fix.driver.rdna12': 'Your driver is from before 2025. For RX 5000/6000: install the latest AMD offers for your card (amd.com/support).',
+  'tip.adrenalin': 'Tip: turn off AFMF, HYPR-RX, RSR and Radeon Anti-Lag in Adrenalin for this game: the game already has FSR FG and Anti-Lag 2.',
+});
+
+// Linux (launcher 2.2.0): the driver is Mesa's RADV, not Adrenalin; texts that name Windows have a
+// `.linux` twin that `tp` takes on Linux. V2.8 exit codes 25 (AMD only) and 32 (mixed install).
+Object.assign(STRINGS.es, {
+  'fix.driver.mesa': 'Tu Mesa es anterior a 2025 (o no se pudo leer su versión). Actualiza Mesa a 25.0 o posterior (RADV, el driver Vulkan de AMD en Linux; para RX 9000, el más reciente de tu distribución) y reinicia.',
+  'fix.driver.radv': 'Tu Radeon no usa RADV (Mesa): el juego funciona sobre vkd3d-proton, hecho y probado con RADV. Quita AMDVLK o el driver propietario de AMD y usa Mesa 25.0 o posterior.',
+  'pp.driver.warn.linux': 'Vulkan solo encuentra un renderizador por software (llvmpipe): instala Mesa (RADV) y el soporte Vulkan de tu distribución para tu gráfica AMD.',
+  'pp.disk.warn.linux': 'Quedan {n} GB libres en el disco de las cachés (menos de 10): la preparación de shaders y el prefijo de Proton necesitan sitio. Libera espacio.',
+  'pp.commit.warn.linux': 'Solo quedan {n} GB de RAM libre más swap (menos de 8) y el juego reserva entre 9 y 12 GB: puede cerrarse por falta de memoria. Cierra programas o añade swap.',
+  'fail.memory.linux': 'El sistema se quedó sin memoria: cierra programas o añade swap.',
+  'fail.notamd': 'VIctory Bogdy solo es compatible con tarjetas gráficas AMD.',
+  'fail.mixed': 'Instalación mezclada: la carpeta de esta versión tiene scripts de otra versión. Desinstálala en Versiones y vuelve a instalarla.',
+  'fail.nodriver': 'Hay una Radeon sin el driver de AMD: instala AMD Software (Adrenalin) y vuelve a intentarlo.',
+  'fail.nodriver.linux': 'Hay una Radeon sin driver de AMD en uso: instala Mesa 25.0 o posterior (RADV) y vuelve a intentarlo.',
+});
+Object.assign(STRINGS.en, {
+  'fix.driver.mesa': 'Your Mesa is from before 2025 (or its version could not be read). Update Mesa to 25.0 or newer (RADV, AMD\'s Vulkan driver on Linux; for RX 9000, the newest your distribution has) and restart.',
+  'fix.driver.radv': 'Your Radeon does not use RADV (Mesa): the game runs on vkd3d-proton, made and tested on RADV. Remove AMDVLK or AMD\'s proprietary driver and use Mesa 25.0 or newer.',
+  'pp.driver.warn.linux': 'Vulkan only finds a software renderer (llvmpipe): install Mesa (RADV) and your distribution\'s Vulkan support for your AMD card.',
+  'pp.disk.warn.linux': 'Only {n} GB free on the caches\' disk (under 10): preparing shaders and the Proton prefix need room. Free some space.',
+  'pp.commit.warn.linux': 'Only {n} GB of free RAM plus swap left (under 8) and the game reserves 9 to 12 GB: it may close for lack of memory. Close programs or add swap.',
+  'fail.memory.linux': 'The system ran out of memory: close programs or add swap.',
+  'fail.notamd': 'VIctory Bogdy is only compatible with AMD graphics cards.',
+  'fail.mixed': 'Mixed install: this version\'s folder holds scripts of another version. Uninstall it in Versions and install it again.',
+  'fail.nodriver': 'A Radeon has no AMD driver: install AMD Software (Adrenalin) and try again.',
+  'fail.nodriver.linux': 'A Radeon has no AMD driver in use: install Mesa 25.0 or newer (RADV) and try again.',
+});
+
+// PS5 preset (quality), launcher 2.2.0 / engine V2.8 on.
+Object.assign(STRINGS.es, {
+  'ps5.name': 'Preset PS5 (calidad)', 'ps5.on': 'Activado', 'ps5.off': 'Desactivado',
+  'ps5.tip': 'Preset de calidad para gráficas de 12 GB o más: usa más VRAM y no da más FPS. Solo sube ajustes, nunca los baja.',
+  'ps5.needs': 'Requiere V2.8 o posterior: elige esa versión para activarlo.',
+  'ps5.lowvram': 'Tu gráfica tiene {gb} GB de VRAM. Con menos de 12 GB puede quedarse sin memoria (tirones o texturas tardías). Puedes usarlo igualmente.',
+  'ps5.asklow': 'Tu gráfica tiene {gb} GB de VRAM y el Preset PS5 está pensado para 12 GB o más. ¿Activarlo igualmente?',
+  'g.preset': 'Preset de calidad',
+  'ctl.title': 'Controles',
+  'ctl.note': 'Cambia teclas y ratón en el juego: F10 → Controles. Desde V2.8 tus controles se guardan en un solo archivo y se conservan al actualizar de versión.',
+  'ctl.open': 'Abrir archivo',
+  'ctl.reset': 'Restaurar',
+  'ctl.ask': '¿Volver a los controles de fábrica? Se guarda una copia (bindings.ini.bak) y el juego crea los de fábrica al arrancar.',
+  'ctl.done': 'Controles restaurados: se guardó una copia en bindings.ini.bak.',
+  'ctl.none': 'Todavía no hay controles cambiados: ya están los de fábrica.',
+});
+Object.assign(STRINGS.en, {
+  'ps5.name': 'PS5 preset (quality)', 'ps5.on': 'On', 'ps5.off': 'Off',
+  'ps5.tip': 'Quality preset for 12 GB+ cards: it uses more VRAM and gives no more FPS. It only raises settings, never lowers them.',
+  'ps5.needs': 'Requires V2.8 or later: choose that version to turn it on.',
+  'ps5.lowvram': 'Your card has {gb} GB of VRAM. Under 12 GB it may run out of memory (stutter or late textures). You can still use it.',
+  'ps5.asklow': 'Your card has {gb} GB of VRAM and the PS5 preset is meant for 12 GB or more. Turn it on anyway?',
+  'g.preset': 'Quality preset',
+  'ctl.title': 'Controls',
+  'ctl.note': 'Change keys and mouse in game: F10 → Controls. From V2.8 your controls are kept in one file and survive version updates.',
+  'ctl.open': 'Open file',
+  'ctl.reset': 'Restore',
+  'ctl.ask': 'Go back to the factory controls? A copy is kept (bindings.ini.bak) and the game creates the factory ones at its start.',
+  'ctl.done': 'Controls restored: a copy was kept in bindings.ini.bak.',
+  'ctl.none': 'No controls changed yet: the factory ones are in use.',
 });
 
 // Guided report: ZIP, then the project web's issue (launcher 1.8.0).
@@ -508,7 +611,7 @@ const ERRORS_ES = [
   ['close the game first', 'cierra antes el juego y la preparación'],
   ['close the game (or wait for the preparation) before installing or removing a version', 'cierra el juego primero (o espera a que acabe la preparación) antes de instalar o quitar una versión'],
   ['the game folder does not exist', 'esa carpeta del juego no existe'],
-  ["this version takes these settings only in the game's F1 menu", 'esta versión solo toma estos ajustes en el menú del propio juego (F1)'],
+  ["this version takes these settings only in the game's F10 menu", 'esta versión solo toma estos ajustes en el menú del propio juego (F10)'],
   ['the game is already running', 'el juego ya está abierto: ciérralo antes de arrancarlo otra vez'],
   ['no newer launcher', 'no hay un launcher más nuevo'],
   ['unexpected download address', 'dirección de descarga inesperada: no se descargó nada'],
@@ -516,58 +619,7 @@ const ERRORS_ES = [
   ["the download does not match the project web's SHA-256: nothing was changed", 'la descarga no coincide con el SHA-256 de la web del proyecto: no se cambió nada'],
   ['unexpected download', 'la descarga no es la esperada: no se cambió nada'],
 ];
-const ERRORS_PT = [
-  ['no saved game of this game was found there (folders named SARC0001~... and so on)', 'Não foi encontrado um salvamento deste jogo (pastas chamadas SARC0001~… e semelhantes).'],
-  ['that is too big to be a saved game of this game: nothing was imported', 'Esse arquivo é grande demais para ser um salvamento deste jogo. Nada foi importado.'],
-  ['the zip holds a name that leaves its folder: nothing was imported', 'O ZIP contém um caminho que sai da própria pasta. Nada foi importado.'],
-  ['the zip holds a link: nothing was imported', 'O ZIP contém um link simbólico. Nada foi importado.'],
-  ['the saved game holds a link: nothing was imported', 'O salvamento contém um link simbólico. Nada foi importado.'],
-  ['the zip is damaged: nothing was imported', 'O ZIP está danificado. Nada foi importado.'],
-  ['not a zip file the launcher can read', 'Este não é um arquivo ZIP que o launcher consiga ler.'],
-  ["choose a folder outside the launcher's copies", 'Escolha uma pasta que não esteja dentro das cópias do launcher.'],
-  ['choose a folder or a .zip file', 'Escolha uma pasta ou um arquivo .zip.'],
-  ['that file or folder is not there', 'Esse arquivo ou essa pasta não existe.'],
-  ['the import failed, nothing was changed', 'Falha na importação. Nada foi alterado.'],
-  ['a DLL is missing: install Microsoft Visual C++ 2015-2022 x64 and try again', 'Está faltando uma DLL. Instale o Microsoft Visual C++ 2015–2022 x64 e tente novamente.'],
-  ['a system DLL is too old: update Windows and the graphics driver', 'Uma DLL do sistema está desatualizada. Atualize o Windows e o driver da placa de vídeo.'],
-  ['this processor does not have an instruction this version uses: choose a build for your processor', 'Este processador não possui uma instrução exigida por esta versão. Escolha uma compilação compatível com seu processador.'],
-  ['the preparation crashed (often the graphics driver): update the driver and try again', 'A preparação foi encerrada inesperadamente (muitas vezes por causa do driver de vídeo). Atualize o driver e tente novamente.'],
-  ['Windows ran out of memory: close other programs or enlarge the page file', 'O Windows ficou sem memória. Feche outros programas ou aumente o tamanho do arquivo de paginação.'],
-  ['the preparation stopped itself after an internal error', 'A preparação foi interrompida devido a um erro interno.'],
-  ['the preparation reported an error: its log says which', 'A preparação informou um erro. Consulte o registro para saber qual.'],
-  ['the preparation failed', 'A preparação falhou.'],
-  ['What was finished is kept.', 'O que já foi concluído será mantido.'],
-  ['close the game before preparing', 'Feche o jogo antes de iniciar a preparação.'],
-  ['close the game before changing the saved games', 'Feche o jogo antes de alterar os salvamentos.'],
-  ['there are no saved games yet', 'Ainda não há salvamentos.'],
-  ['the name of the copy is not valid', 'O nome da cópia é inválido.'],
-  ['the copy failed, nothing was changed', 'Falha ao criar a cópia. Nada foi alterado.'],
-  ['close the game first', 'Feche o jogo e aguarde o fim da preparação antes de continuar.'],
-  ['close the game (or wait for the preparation) before installing or removing a version', 'Feche o jogo (ou aguarde a preparação terminar) antes de instalar ou remover uma versão.'],
-  ['the game folder does not exist', 'A pasta do jogo não existe.'],
-  ["this version takes these settings only in the game's F1 menu", 'Esta versão aceita essas configurações somente pelo menu F1 do próprio jogo.'],
-  ['the game is already running', 'O jogo já está em execução. Feche-o antes de iniciá-lo novamente.'],
-  ['no newer launcher', 'Não há uma versão mais recente do launcher.'],
-  ['unexpected download address', 'O endereço de download é inesperado. Nada foi baixado.'],
-  ['invalid graphics card', 'Placa de vídeo inválida ou não reconhecida.'],
-  ["the download does not match the project web's SHA-256: nothing was changed", 'O download não corresponde ao SHA-256 publicado no site do projeto. Nada foi alterado.'],
-  ['unexpected download', 'O arquivo baixado não era o esperado. Nada foi alterado.'],
-  ['a shader preparation is running: wait for it or cancel it first', 'A preparação dos shaders está em andamento. Aguarde ou cancele antes de continuar.'],
-  ['that cache is a link to another folder: delete it by hand', 'Esse cache é um link para outra pasta. Exclua-o manualmente.'],
-  ['could not delete everything (a file may be in use)', 'Não foi possível excluir tudo (talvez algum arquivo esteja em uso).'],
-  ['that file is not a backup of saved games made by the launcher (no saves folder inside)', 'Esse arquivo não é um backup de salvamentos criado pelo launcher (não contém a pasta saves).'],
-  ['that backup holds no saved game of this game', 'Esse backup não contém salvamentos deste jogo.'],
-  ['the backup could not be written', 'Não foi possível gravar o backup.'],
-  ['cannot make the backup folder', 'Não foi possível criar a pasta de backup.'],
-  ['could not move the current saves aside', 'Não foi possível mover os salvamentos atuais para outro local.'],
-  ["could not put the backup's saves in place", 'Não foi possível restaurar os salvamentos do backup.'],
-];
-const errText = (e) => {
-  let message = String(e);
-  if (lang === 'es') return ERRORS_ES.reduce((s, [en, es]) => s.replace(en, es), message);
-  if (lang === 'pt') return ERRORS_PT.reduce((s, [en, pt]) => s.replace(en, pt), message);
-  return message;
-};
+const errText = (e) => (lang === 'es' ? ERRORS_ES.reduce((s, [en, es]) => s.replace(en, es), String(e)) : String(e));
 
 let state = null;
 let releases = [];
@@ -575,12 +627,12 @@ let filter = 'all';
 const busy = new Set();
 
 function applyLang() {
-  document.documentElement.lang = lang === 'pt' ? 'pt-BR' : lang;
+  document.documentElement.lang = lang;
   $$('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
   $$('[data-i18n-ph]').forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
   $$('[data-i18n-tt]').forEach((el) => { const s = t(el.dataset.i18nTt); el.title = s; el.setAttribute('aria-label', s); });
   $$('.lang button').forEach((b) => { b.classList.toggle('active', b.dataset.lang === lang); b.setAttribute('aria-pressed', String(b.dataset.lang === lang)); });
-  renderChecks(); renderReleases(); renderProfiles(); renderAnalysis(); renderPerf(); renderSaves(); renderCache(); renderPreplay(); renderSizes(); renderStorage(); renderGpu(); renderPlayNotes(); renderF10();
+  renderChecks(); renderReleases(); renderProfiles(); renderAnalysis(); renderPerf(); renderSaves(); renderCache(); renderPreplay(); renderSizes(); renderStorage(); renderGpu(); renderPlayNotes(); renderF10(); renderGameSettings();
 }
 
 // Pictures that turn the PC upscaler off (engine PICTURE_MODES): frame generation needs one.
@@ -640,6 +692,199 @@ function renderF10() {
   if (focused?.startsWith('f10-')) document.getElementById(focused)?.focus();
 }
 
+// ---------------------------------------------------------------------------------------------
+// V3.0: one source of truth for the game's settings. A version with a settings schema (the engine's
+// settings.schema.json) has its rows built here from the schema; the values live in the engine's
+// settings.ini and the launcher only reads and writes that file (or sends a request to a running game).
+// ---------------------------------------------------------------------------------------------
+Object.assign(STRINGS.es, {
+  'gs.title': 'Ajustes del juego', 'gs.advanced': 'Avanzado', 'gs.default': 'Por defecto',
+  'gs.note': 'Estos ajustes son los del menú F10 del juego y el mismo archivo (settings.ini): lo que cambies aquí aparece en F10 y lo que cambies en F10 aparece aquí. Con el juego abierto se aplican al momento o en el siguiente arranque.',
+  'gs.origin.file': 'tu elección', 'gs.origin.default': 'por defecto', 'gs.origin.forced': 'forzado', 'gs.origin.suggested': 'sugerido', 'gs.origin.preset': 'por un preset',
+  'gs.locked': 'BLOQUEADO', 'gs.pending': 'en el siguiente arranque', 'gs.restart': 'al reiniciar', 'gs.inuse': 'en uso',
+  'gs.toast.pending': 'Guardado: se aplica en el siguiente arranque.', 'gs.toast.sent': 'Enviado al juego: se aplicará en cuanto lo recoja.', 'gs.toast.applied': 'Aplicado en el juego.',
+  'gs.ps5.on': 'Activado: el juego usa el preset PS5.', 'gs.ps5.off': 'Desactivado (apagado de forma explícita).',
+  'gs.rt.note': 'Atajo del ajuste «Nivel de ray tracing»: activado = completo, apagado = sin ray tracing.',
+  'gs.missing': 'Faltan textos de este ajuste en un idioma: se muestra el otro.',
+});
+Object.assign(STRINGS.en, {
+  'gs.title': 'Game settings', 'gs.advanced': 'Advanced', 'gs.default': 'Default',
+  'gs.note': 'These are the same settings as the in-game F10 menu and the same file (settings.ini): what you change here shows in F10 and what you change in F10 shows here. With the game open they apply at once or at the next start.',
+  'gs.origin.file': 'your choice', 'gs.origin.default': 'default', 'gs.origin.forced': 'forced', 'gs.origin.suggested': 'suggested', 'gs.origin.preset': 'by a preset',
+  'gs.locked': 'LOCKED', 'gs.pending': 'at the next start', 'gs.restart': 'on restart', 'gs.inuse': 'in use',
+  'gs.toast.pending': 'Saved: it applies at the next start.', 'gs.toast.sent': 'Sent to the game: it applies as soon as it picks it up.', 'gs.toast.applied': 'Applied in the game.',
+  'gs.ps5.on': 'On: the game uses the PS5 preset.', 'gs.ps5.off': 'Off (explicitly turned off).',
+  'gs.rt.note': 'Shortcut for the "Ray tracing level" setting: on = full, off = no ray tracing.',
+  'gs.missing': 'A text of this setting is missing in one language: the other one is shown.',
+});
+
+let gs = null; // { tag, schema, rows, values } of the version the page shows, or null (old path)
+let gsBusy = false;
+let gsAgain = false; // a refresh asked while one was running: done right after it
+const gsRow = (key) => gs?.rows?.find((r) => r.key === key);
+const gsSchemaRow = (key) => gs?.schema?.settings?.find((s) => s.key === key);
+const gsFile = (key) => gs?.values?.file?.[key] ?? 'default';
+const gsEffective = (key) => gs?.values?.effective?.settings?.[key] || null;
+// What a row shows: what the running game says it uses, else what the file says.
+const gsShown = (key) => gsEffective(key)?.value ?? gsFile(key);
+const gsLang = (o) => (o && (o[lang] || o.en || o.es)) || '';
+function gsValueLabel(row, value) {
+  if (value === 'default') return t('gs.default');
+  return row.value_labels?.[lang]?.[value] ?? row.value_labels?.en?.[value] ?? f10Text(`f10.v.${value}`, value);
+}
+// The version the page shows (the chosen one when installed, else the newest).
+function gsTag() {
+  const inst = state?.installed || [];
+  const sel = state?.config?.selected;
+  return inst.includes(sel) ? sel : inst[inst.length - 1] || '';
+}
+
+async function gsLoad(reloadSchema) {
+  if (!state?.game_settings) { if (gs) { gs = null; renderGameSettings(); } return; }
+  const tag = gsTag();
+  if (!tag) return;
+  if (gsBusy) { gsAgain = true; return; }
+  gsBusy = true;
+  try {
+    if (!gs || gs.tag !== tag || reloadSchema) {
+      const r = await invoke('game_settings_schema', { tag });
+      gs = r.single_source ? { tag, schema: r.schema, rows: r.rows, values: null } : null;
+    }
+    if (gs) gs.values = await invoke('game_settings_values', { tag });
+  } catch (e) { gs = null; toast(errText(e), 'err'); }
+  finally { gsBusy = false; }
+  renderGameSettings();
+  if (gsAgain) { gsAgain = false; gsLoad(false); }
+}
+
+// Changes settings; the result of each key (saved, applied, pending, sent, refused) is said once.
+async function gsSet(changes) {
+  if (!gs) return false;
+  let ok = true;
+  try {
+    const res = await invoke('game_settings_set', { tag: gs.tag, changes });
+    const refused = res.filter((r) => r.status === 'refused');
+    if (refused.length) { ok = false; toast(refused.map((r) => `${r.key}: ${r.message || ''}`).join(' · '), 'err'); }
+    else if (res.some((r) => r.status === 'sent')) toast(t('gs.toast.sent'), 'ok');
+    else if (res.some((r) => r.status === 'pending')) toast(t('gs.toast.pending'), 'ok');
+    else if (res.some((r) => r.status === 'applied')) toast(t('gs.toast.applied'), 'ok');
+    else toast(t('saved'), 'ok');
+  } catch (e) { ok = false; toast(errText(e), 'err'); }
+  await gsLoad(false);
+  return ok;
+}
+
+// The ray tracing shortcut and the PS5 switch read the same keys the rows do.
+function gsRtOn() {
+  const v = gsShown('ray_tracing');
+  if (v !== 'default') return v !== 'off';
+  return (gsSchemaRow('ray_tracing')?.layer_default ?? 'full') !== 'off';
+}
+
+function gsField(row) {
+  const field = document.createElement('div'); field.className = 'field gs-field';
+  const label = document.createElement('label'); label.htmlFor = `gs-${row.key}`; label.textContent = gsLang(row.label) || row.key;
+  field.append(label);
+  const eff = gsEffective(row.key);
+  const file = gsFile(row.key);
+  const locked = eff?.lock || '';
+  if (row.kind === 'info' || !row.choices.length) {
+    const v = document.createElement('div'); v.className = 'gs-info'; v.textContent = eff?.value ?? (file === 'default' ? '' : file);
+    field.append(v);
+  } else {
+    const select = document.createElement('select'); select.id = `gs-${row.key}`;
+    const shown = file;
+    const choices = row.choices.includes(shown) ? row.choices : [...row.choices, shown];
+    for (const v of choices) select.append(new Option(gsValueLabel(row, v), v));
+    select.value = shown;
+    select.disabled = !!row.read_only || !!locked;
+    select.onchange = (e) => gsSet({ [row.key]: e.target.value });
+    field.append(select);
+  }
+  // Where the value comes from, what locks it, what waits for a restart.
+  const marks = document.createElement('div'); marks.className = 'gs-marks';
+  const origin = eff?.origin || (file === 'default' ? 'default' : 'file');
+  const badge = document.createElement('span'); badge.className = `gs-badge gs-origin-${origin}`; badge.textContent = t(`gs.origin.${origin}`) === `gs.origin.${origin}` ? origin : t(`gs.origin.${origin}`);
+  marks.append(badge);
+  if (eff && eff.value !== undefined && eff.value !== file && !(file === 'default' && eff.origin === 'default')) {
+    const used = document.createElement('span'); used.className = 'gs-used'; used.textContent = `${t('gs.inuse')}: ${gsValueLabel(row, String(eff.value))}`;
+    marks.append(used);
+  }
+  if (locked) {
+    const lock = document.createElement('span'); lock.className = 'gs-lock'; lock.textContent = `${t('gs.locked')}: ${locked}`;
+    marks.append(lock);
+  }
+  if (eff?.pending) {
+    const p = document.createElement('span'); p.className = 'gs-pending'; p.textContent = t('gs.pending');
+    marks.append(p);
+  } else if (row.apply === 'restart') {
+    const r = document.createElement('span'); r.className = 'gs-restart'; r.textContent = t('gs.restart');
+    if (row.restart_reason) r.title = row.restart_reason;
+    marks.append(r);
+  }
+  field.append(marks);
+  const about = gsLang(row.about);
+  if (about) { const small = document.createElement('small'); small.textContent = about; field.append(small); field.title = about; }
+  return field;
+}
+
+function renderGameSettings() {
+  const panel = $('#gs-panel');
+  if (!panel) return;
+  const on = !!(gs && gs.rows);
+  panel.hidden = !on;
+  const ps5Switch = $('#gs-ps5-switch');
+  if (ps5Switch) ps5Switch.hidden = true;
+  if (!on) return;
+  // Controls the schema replaces on the Play page: the old ones stay hidden for this version.
+  for (const id of ['#play-fg-field', '#play-quality-field', '#play-hdr-field']) { const e = $(id); if (e) e.hidden = true; }
+  if (gsRow('ultrawide')) $('#play-ultrawide-field').hidden = true;
+  const pic = $('#play-picture')?.closest('.field'); if (pic) pic.hidden = true;
+  // The PS5 preset: a switch of its own on the Play page, writing bogdy_preset=ps5 or an explicit bogdy_preset=off.
+  const ps5Row = gsRow('bogdy_preset');
+  if (ps5Switch) {
+    ps5Switch.hidden = !ps5Row;
+    const eff = gsEffective('bogdy_preset');
+    const box = $('#gs-ps5'); box.checked = gsShown('bogdy_preset') === 'ps5'; box.disabled = !!eff?.lock;
+    $('#gs-ps5-note').textContent = eff?.lock ? `${t('gs.locked')}: ${eff.lock}` : t(box.checked ? 'gs.ps5.on' : 'gs.ps5.off');
+    ps5Switch.title = t('ps5.tip');
+  }
+  // One ray tracing control: the old switch is a shortcut of the "ray_tracing" row (full / off).
+  const rtRow = gsRow('ray_tracing');
+  for (const sw of [$('#play-rt-switch'), $('#rt-switch')]) if (sw) sw.hidden = !rtRow;
+  for (const id of ['#rt-missing', '#rt-wins']) { const e = $(id); if (e) e.hidden = true; }
+  if (rtRow) {
+    const rtLock = gsEffective('ray_tracing')?.lock;
+    for (const box of [$('#play-rt'), $('#ray-tracing')]) { box.checked = gsRtOn(); box.disabled = !!rtLock; }
+    const note = $('#rt-note'); if (note) { note.hidden = false; note.textContent = t('gs.rt.note'); }
+  }
+  // The rows, by group; advanced and expert rows behind the toggle.
+  const advanced = $('#gs-advanced').checked;
+  const box = $('#gs-groups');
+  const focused = document.activeElement?.id;
+  box.replaceChildren();
+  for (const group of gs.schema.groups) {
+    const rows = gs.rows.filter((r) => r.group === group.id && r.special !== 'ps5' && (advanced || r.level === 'basic'));
+    if (!rows.length) continue;
+    const head = document.createElement('h3'); head.textContent = gsLang(group.label) || group.id;
+    const grid = document.createElement('div'); grid.className = 'f10-grid';
+    for (const row of rows) grid.append(gsField(row));
+    box.append(head, grid);
+  }
+  if (focused?.startsWith('gs-')) document.getElementById(focused)?.focus();
+}
+
+function wireGameSettings() {
+  try { $('#gs-advanced').checked = localStorage.getItem('gs.advanced') === '1'; } catch { /* private mode */ }
+  $('#gs-advanced').onchange = (e) => { try { localStorage.setItem('gs.advanced', e.target.checked ? '1' : '0'); } catch { /* not kept */ } renderGameSettings(); };
+  $('#gs-ps5').onchange = async (e) => {
+    const on = e.target.checked;
+    if (on && state?.preset_ps5?.low_vram && !await ask(fill(t('ps5.asklow'), { gb: Math.round((state.preset_ps5.vram_mb || 0) / 1024) }))) { e.target.checked = false; return; }
+    if (!await gsSet({ bogdy_preset: on ? 'ps5' : 'off' })) renderGameSettings();
+  };
+  // A running game answers within seconds: its values are read again while it is open.
+  setInterval(() => { if (gs?.values?.game_open && !document.hidden) gsLoad(false); }, 3000);
+}
 function toast(msg, kind = '', ms = 4500) {
   const el = $('#toast');
   el.textContent = msg; el.className = `toast ${kind}`; el.hidden = false;
@@ -658,7 +903,7 @@ function sayWebMoved() {
 async function ask(message) {
   try {
     return await T.dialog.confirm(String(message), { title: 'VIctory Bogdy', kind: 'warning', okLabel: t('yes'), cancelLabel: t('no') });
-  } catch (e) { toast(errText(e), 'err'); return false; }
+  } catch (e) { toast(String(e), 'err'); return false; }
 }
 
 // A short text asked for inside the launcher's own window; null when cancelled.
@@ -763,7 +1008,7 @@ function renderChecks() {
 function renderSettings() {
   const s = state.settings;
   // From beta23 the version keeps its own picture (Series X, the engine's own, until chosen);
-  // the earlier ones the F1 menu's.
+  // the earlier ones the F10 menu's.
   // V2.3: the Xbox modes, or "" for what the game's own menu says.
   const inMenu = $('#play-picture option[value=""]');
   inMenu.hidden = inMenu.disabled = !state.picture_modes;
@@ -806,7 +1051,6 @@ function renderSettings() {
   hdr.options[1].hidden = hdr.options[1].disabled = !v22;
   hdr.value = state.config.hdr_off ? 'off' : (v22 && state.config.hdr_on ? 'on' : '');
   $('#play-quality').value = state.config.quality || (v22 ? '' : 'performance');
-  $('#play-amd-profile').value = state.config.amd_profile || '';
   $('#play-vehicle-camera').value = state.config.vehicle_auto_center || '';
   $('#play-vehicle-camera-field').hidden = !state.vehicle_auto_center_supported;
   $('#play-ultrawide').value = state.config.ultrawide || '';
@@ -821,9 +1065,9 @@ function renderSettings() {
   // From beta23 the engine takes its FPS cap from the game's own menu: the launcher's select would do nothing.
   $('#cap-field').hidden = !!state.self_contained;
   $('#cap-own').hidden = !state.self_contained;
-  // A version whose start never reads the settings file (V1.7, V1.8): every setting is in its F1 menu.
+  // A version whose start never reads the settings file (V1.7, V1.8): every setting is in its F10 menu.
   const inGame = !!state.settings_in_game;
-  // V1.8 takes the Play page's frame generator, HDR and image quality over the F1 menu: the note says so.
+  // V1.8 takes the Play page's frame generator, HDR and image quality over the F10 menu: the note says so.
   $('#f1-own').dataset.i18n = switches ? 'f1.own.switches' : 'f1.own'; $('#f1-own').textContent = t($('#f1-own').dataset.i18n);
   // A profile changes nothing on V1.5-V1.7 (keys, texture room and ray tracing all unused there).
   const profiles = state.profiles_useful !== false;
@@ -831,13 +1075,16 @@ function renderSettings() {
   $('#profile-own').hidden = profiles;
   $('#f1-own').hidden = !inGame; $('#input-panel').hidden = inGame; $('#settings-note').hidden = inGame;
   $('#texture-room-field').hidden = !!state.texture_room_unused;
-  $('#texture-reserve-field').hidden = !!state.texture_reserve_unused;
   renderRtNotes();
   $('#texture-room').value = state.config.texture_room; $('#texture-room-v').textContent = `${state.config.texture_room} %`;
-  $('#texture-reserve').value = state.config.texture_reserve_mb; $('#texture-reserve-v').textContent = `${state.config.texture_reserve_mb} MiB`;
   renderMemory();
+  // Launcher 2.2.0: the PS5 preset is reachable from Settings too (not only from Analyze my PC).
+  const ps5Box = $('#ps5-box'); if (ps5Box) ps5Box.replaceChildren(ps5Item());
   $('#launcher-version').textContent = `Launcher v${state.launcher_version}`;
   $('#close-on-play').checked = state.config.close_on_play !== false;
+  // V3.0: a version with a settings schema builds its rows from it (last, so it wins over the old controls).
+  if (!state.game_settings) gs = null; else if (!gs || gs.tag !== gsTag()) gsLoad(false);
+  renderGameSettings();
 }
 
 // The chosen version's comparison sets (its PLAY_AMD.ps1); ray tracing needs its 'rt-lite'.
@@ -864,7 +1111,7 @@ function renderRtNotes() {
   const has = !!versionSets && versionSets.includes('rt-lite');
   const none = noRtSwitch();
   $('#rt-note').textContent = isV22($('#play-version').value)
-    ? (lang === 'es' ? 'Hasta que toques este interruptor decide el menú del juego (F10); después se aplica al iniciar. La calidad se ajusta en F10.' : (lang === 'pt' ? 'Até você alterar esta opção, quem decide é o menu do jogo (F10); depois, ela será aplicada na inicialização. Ajuste a qualidade no F10.' : 'Until you use this switch the in-game menu (F10) decides; after that it applies at startup. Adjust quality in F10.'))
+    ? (lang === 'es' ? 'Hasta que toques este interruptor decide el menú del juego (F10); después se aplica al iniciar. La calidad se ajusta en F10.' : lang === 'pt' ? 'Até você alterar esta opção, o menu do jogo (F10) decide; depois, ela será aplicada ao iniciar. Ajuste a qualidade no F10.' : 'Until you use this switch the in-game menu (F10) decides; after that it applies at startup. Adjust quality in F10.')
     : t('settings.rtnote');
   $('#rt-switch').hidden = none; $('#rt-note').hidden = none;
   $('#play-rt-switch').hidden = none;
@@ -934,18 +1181,18 @@ function defaultOn(el) {
 }
 const valueOf = (el) => (el.type === 'checkbox' ? (el.checked ? el.dataset.on : offValue(el)) : el.value);
 
-// Saves these settings alone, over the file: what the F1 menu saved meanwhile stays.
+// Saves these settings alone, over the file: what the F10 menu saved meanwhile stays.
 async function saveSettings(changes) {
   try { state = await invoke('save_settings', { settings: changes }); renderSettings(); renderChecks(); }
-  catch (e) { toast(errText(e), 'err'); }
+  catch (e) { toast(String(e), 'err'); }
 }
 
-// Reads the settings file again: a change made in the F1 menu shows here without restarting the launcher.
+// Reads the settings file again: a change made in the F10 menu shows here without restarting the launcher.
 let refreshing = false;
 async function refreshState() {
   if (refreshing || !state) return;
   refreshing = true;
-  try { state = await invoke('get_state'); renderSettings(); renderChecks(); loadCache(); loadPreplay(); }
+  try { state = await invoke('get_state'); renderSettings(); renderChecks(); loadCache(); loadPreplay(); gsLoad(false); }
   catch { /* the next focus tries again */ }
   finally { refreshing = false; }
 }
@@ -1105,6 +1352,7 @@ function wire() {
   $('#btn-discord').onclick = () => invoke('open_link', { which: 'discord' });
   $('#btn-web').onclick = () => invoke('open_link', { which: 'web' });
   $$('[data-link]').forEach((b) => { b.onclick = () => invoke('open_link', { which: b.dataset.link }); });
+  wireGameSettings();
   $('#m-add').onclick = addToSunshine;
   $('#m-refresh').onclick = loadMobile;
   $$('.lang button').forEach((b) => { b.onclick = () => { lang = b.dataset.lang; try { localStorage.setItem('lang', lang); } catch {} applyLang(); }; });
@@ -1113,7 +1361,7 @@ function wire() {
   $('#play-picture').onchange = async (e) => {
     if (!state?.self_contained) return saveSettings({ VICTORY_MENU_PICTURE: e.target.value });
     try { state = await invoke('set_own_picture', { picture: e.target.value }); renderSettings(); renderChecks(); }
-    catch (err) { toast(errText(err), 'err'); }
+    catch (err) { toast(String(err), 'err'); }
   };
   $$('select[data-key], input[type=checkbox][data-key]').forEach((el) => { el.onchange = () => saveSettings({ [el.dataset.key]: valueOf(el) }); });
   $('#play-version').onchange = async (e) => { await saveConfig({ selected: e.target.value }); loadExperiments(); loadCache(); loadPreplay(); };
@@ -1133,19 +1381,18 @@ function wire() {
   $('#fx-motion').onchange = (e) => { fxSet('fx.motion', e.target.checked ? 'on' : 'off'); applyFx(); };
   $('#fx-xmas').onchange = (e) => { fxSet('fx.xmas', e.target.checked ? 'on' : 'off'); applyFx(); };
   $('#clean-local-shadows').onchange = (e) => saveConfig({ clean_local_shadows_off: !e.target.checked });
-  $('#ray-tracing').onchange = (e) => saveConfig({ ray_tracing: e.target.checked, rt_chosen: true });
-  $('#play-rt').onchange = (e) => saveConfig({ ray_tracing: e.target.checked, rt_chosen: true });
+  // V3.0: with a settings schema the switch is a shortcut of the ray_tracing row (full / off); else the old choice.
+  const rtSwitch = (e) => (gs && gsRow('ray_tracing') ? gsSet({ ray_tracing: e.target.checked ? 'full' : 'off' }) : saveConfig({ ray_tracing: e.target.checked, rt_chosen: true }));
+  $('#ray-tracing').onchange = rtSwitch;
+  $('#play-rt').onchange = rtSwitch;
   $('#play-fg').onchange = (e) => saveConfig({ frame_generator: e.target.value });
   $('#play-hdr').onchange = (e) => saveConfig({ hdr_off: e.target.value === 'off', hdr_on: e.target.value === 'on' });
   $('#f10-reset').onclick = () => saveConfig({ f10: {} });
   $('#play-quality').onchange = (e) => saveConfig({ quality: e.target.value });
-  $('#play-amd-profile').onchange = (e) => saveConfig({ amd_profile: e.target.value });
   $('#play-vehicle-camera').onchange = (e) => saveConfig({ vehicle_auto_center: e.target.value });
   $('#play-ultrawide').onchange = (e) => saveConfig({ ultrawide: e.target.value });
   $('#texture-room').oninput = (e) => { $('#texture-room-v').textContent = `${e.target.value} %`; };
   $('#texture-room').onchange = (e) => saveConfig({ texture_room: Number(e.target.value) });
-  $('#texture-reserve').oninput = (e) => { $('#texture-reserve-v').textContent = `${e.target.value} MiB`; };
-  $('#texture-reserve').onchange = (e) => saveConfig({ texture_reserve_mb: Number(e.target.value) });
   // Manual starts from the recommendation for this card; Auto sends nothing (the game's own budget).
   $('#mem-vram-auto').onchange = (e) => saveConfig(e.target.checked ? { vram_manual: false } : { vram_manual: true, texture_room: memAdvice?.auto_pct ?? state.config.texture_room });
   $('#mem-vram').oninput = (e) => { $('#mem-vram-v').textContent = `${e.target.value} %`; $('#mem-vram-warn').hidden = Number(e.target.value) <= (memAdvice?.safe_pct ?? 88); };
@@ -1161,6 +1408,12 @@ function wire() {
     };
   }
   $('#mem-reset').onclick = () => saveConfig({ vram_manual: false, texture_room: 80, kept_mips_mb: 0, stream_budget_mb: 0, inflate_cache_mb: 0 });
+  // Launcher 2.2.0: the shared bindings.ini (F10 → Controls in game).
+  $('#ctl-open').onclick = async () => { try { await invoke('open_bindings'); } catch (e) { toast(errText(e), 'err'); } };
+  $('#ctl-reset').onclick = async () => {
+    if (!await ask(t('ctl.ask'))) return;
+    try { toast(t(await invoke('reset_bindings') ? 'ctl.done' : 'ctl.none'), 'ok'); } catch (e) { toast(errText(e), 'err'); }
+  };
   $('#pick-game').onclick = async () => {
     const dir = await T.dialog.open({ directory: true, title: t('settings.game') });
     if (dir) { if (!await saveConfig({ game_dir: dir })) return; if (!state.game_ok) toast('game_scarlett_master.exe ✗', 'err'); else toast(t('saved'), 'ok'); }
@@ -1179,16 +1432,16 @@ function wire() {
     if (f) { if (!await saveConfig({ tables_path: f })) return; if (state.config.tables_path !== f) toast(t('tables.invalid'), 'err'); else await findTables(true); }
   };
   $('#find-tables').onclick = () => findTables(true);
-  $$('[data-folder]').forEach((b) => { b.onclick = () => invoke('open_folder', { which: b.dataset.folder }).catch((e) => toast(errText(e), 'err')); });
+  $$('[data-folder]').forEach((b) => { b.onclick = () => invoke('open_folder', { which: b.dataset.folder }).catch((e) => toast(String(e), 'err')); });
   $('#btn-reset').onclick = async () => {
-    // As the F1 menu's "RESET ALL TO RECOMMENDED": every setting the version takes, asked first.
+    // As the F10 menu's "RESET ALL TO RECOMMENDED": every setting the version takes, asked first.
     if (!await ask(t('reset.ask'))) return;
     try {
       const all = Object.fromEntries(Object.entries(RECOMMENDED).filter(([k, v]) => allowedOf(k).includes(v)));
       state = await invoke('save_settings', { settings: all });
-      await saveConfig({ texture_room: 80, texture_reserve_mb: 3072, skip_preparation: false, ray_tracing: false, rt_chosen: false, frame_generator: '', hdr_off: false, hdr_on: false, f10: {}, ultrawide: '', quality: '' });
+      await saveConfig({ texture_room: 80, skip_preparation: false, ray_tracing: false, rt_chosen: false, frame_generator: '', hdr_off: false, hdr_on: false, f10: {}, ultrawide: '', quality: '' });
       renderSettings(); toast(t('saved'), 'ok');
-    } catch (e) { toast(errText(e), 'err'); }
+    } catch (e) { toast(String(e), 'err'); }
   };
   $('#btn-play').onclick = () => startGame($('#play-version').value);
   $('#profile-apply').onclick = async () => {
@@ -1197,12 +1450,12 @@ function wire() {
   };
   $('#profile-save').onclick = async () => {
     const name = (await askText(t('profile.ask')) || '').trim(); if (!name) return;
-    try { state = await invoke('save_profile', { name }); renderProfiles(name); toast(t('saved'), 'ok'); } catch (e) { toast(errText(e), 'err'); }
+    try { state = await invoke('save_profile', { name }); renderProfiles(name); toast(t('saved'), 'ok'); } catch (e) { toast(String(e), 'err'); }
   };
   $('#profile-delete').onclick = async () => {
     const id = $('#profile').value;
     if (BUILTIN_PROFILES.includes(id)) { toast(t('profile.builtin'), 'err'); return; }
-    try { state = await invoke('delete_profile', { name: id }); renderProfiles(); } catch (e) { toast(errText(e), 'err'); }
+    try { state = await invoke('delete_profile', { name: id }); renderProfiles(); } catch (e) { toast(String(e), 'err'); }
   };
   $('#btn-analyse').onclick = analyse;
   $('#btn-apply-rec').onclick = applyRecommendation;
@@ -1216,7 +1469,7 @@ function wire() {
   $('#rep-folder').onclick = openReportFolder;
   $('#rep-copy').onclick = copyReportPath;
   $('#rep-close').onclick = () => $('#report-dialog').close();
-  $('#btn-report-issue').onclick = async () => { try { const played = await beforeReport(); if (!played) return; await invoke('open_issue'); toast(t('perf.issueNote'), 'ok'); } catch (e) { toast(errText(e), 'err'); } };
+  $('#btn-report-issue').onclick = async () => { try { const played = await beforeReport(); if (!played) return; await invoke('open_issue'); toast(t('perf.issueNote'), 'ok'); } catch (e) { toast(String(e), 'err'); } };
   $('#clean-scan').onclick = scanClean;
   $('#clean-delete').onclick = deleteClean;
   $('#fps-close').onclick = () => $('#fps-dialog').close();
@@ -1274,9 +1527,9 @@ function etaText(s) {
 function preparationProgress(p) {
   const label = (message, percent = null) => showPrep(message, percent, p.tag);
   if (p.stage === 'start') return label(t('prep.start'));
-  if (p.stage === 'scanning') return label((lang === 'es' ? 'Buscando shaders · archivos revisados ' : (lang === 'pt' ? 'Procurando shaders · arquivos verificados ' : 'Scanning shaders · files checked ')) + p.done);
+  if (p.stage === 'scanning') return label((lang === 'es' ? 'Buscando shaders · archivos revisados ' : lang === 'pt' ? 'Procurando shaders · arquivos verificados ' : 'Scanning shaders · files checked ') + p.done);
   if (p.stage === 'shaders') return label(t('prep.shaders') + p.done);
-  if (p.stage === 'done') return label(lang === 'es' ? 'Preparación completada' : (lang === 'pt' ? 'Preparação concluída' : 'Preparation complete'), 100);
+  if (p.stage === 'done') return label(lang === 'es' ? 'Preparación completada' : lang === 'pt' ? 'Preparação concluída' : 'Preparation complete', 100);
   if (!['compiling', 'pipelines', 'translating', 'making'].includes(p.stage)) return;
   if (!p.total) return label(t('prep.start'));
   const fraction = Math.min(1, p.done / p.total);
@@ -1339,7 +1592,7 @@ async function startGame(tag, skip = false) {
   try {
     // A preparation the launcher started after a download never holds a start.
     await invoke('stop_background_prepare').catch(() => {});
-    // The file as it is now (the F1 menu may have saved since this page was drawn): nothing is written here.
+    // The file as it is now (the F10 menu may have saved since this page was drawn): nothing is written here.
     await refreshState();
     if (!(await ensureShell())) return;
     // The checks before a start: all warnings (shown above the button), except a game already running.
@@ -1472,7 +1725,7 @@ T.event.listen('game-closed', ({ payload }) => {
   // The last run's screen, read from the runtime's own log (and the run before it, to compare).
   showLastRun(payload);
   loadPerf();
-  // What the F1 menu saved in that game, and the pipelines it recorded.
+  // What the F10 menu saved in that game, and the pipelines it recorded.
   refreshState();
 });
 
@@ -1483,7 +1736,7 @@ T.event.listen('game-failed', ({ payload }) => {
   const body = $('#fps-body'); body.replaceChildren();
   const code = f.code == null ? '?' : `${f.code} (0x${(f.code >>> 0).toString(16).toUpperCase().padStart(8, '0')})`;
   const head = el('div', 'item warn');
-  head.append(el('b', '', `⚠ ${fill(t('fail.title'), { tag: f.tag })}`), el('p', '', `${t(`fail.${f.why}`)} ${fill(t('fail.code'), { code })}`));
+  head.append(el('b', '', `⚠ ${fill(t('fail.title'), { tag: f.tag })}`), el('p', '', `${tp(`fail.${f.why}`)} ${fill(t('fail.code'), { code })}`));
   body.append(head);
   if (!f.parts.length) body.append(el('p', 'muted small', t('fail.nothing')));
   for (const part of f.parts) {
@@ -1566,7 +1819,7 @@ async function copyReportPath() {
 async function analyse() {
   $('#pc-rec').replaceChildren(el('div', 'muted', t('pc.analysing')));
   try { analysis = await invoke('analyse_pc'); renderAnalysis(); }
-  catch (e) { toast(errText(e), 'err'); }
+  catch (e) { toast(String(e), 'err'); }
 }
 
 function pcVars() {
@@ -1598,7 +1851,7 @@ function renderAnalysis() {
   $('#btn-apply-rec').hidden = levels; $('#pc-unmeasured').textContent = t(levels ? 'lvl.note' : 'pc.unmeasured');
   if (levels) { $('#pc-tier').hidden = true; renderLevels(rec); }
   else
-  // V1.7/V1.8 take none of the preset (F1 keys or texture room): the F1 menu note instead of picks.
+  // V1.7/V1.8 take none of the preset (F10 keys or texture room): the F10 menu note instead of picks.
   if (state && state.settings_in_game) {
     $('#pc-tier').hidden = true; $('#btn-apply-rec').disabled = true;
     rec.append(el('div', 'muted', t(state.launcher_switches ? 'f1.own.switches' : 'f1.own')));
@@ -1618,6 +1871,10 @@ function renderAnalysis() {
     if (!c.ok) d.append(el('p', '', t(c.fix))); else if (!c.known) d.append(el('p', '', t('unknown')));
     checks.append(d);
   }
+  // Launcher 2.2.0: driver-side features that double what the game already does (Adrenalin: Windows only).
+  if (state?.platform !== 'linux') { const tip = el('div', 'item'); tip.append(el('b', '', 'ℹ'), el('p', '', t('tip.adrenalin'))); checks.append(tip); }
+  // V3.0: dependencies panel (deps.js).
+  if (typeof renderDeps === 'function') renderDeps();
 }
 
 async function renderLevels(box) {
@@ -1639,6 +1896,31 @@ async function renderLevels(box) {
     d.append(el('p', '', changes));
     box.append(d);
   }
+  if (list.length) box.append(ps5Item());
+}
+
+// Launcher 2.2.0: "PS5 preset (quality)", engine V2.8 on. Never the default; the engine only raises settings.
+function ps5Item() {
+  const p = { ...(state?.preset_ps5 || {}) };
+  // V3.0: with a settings schema the preset is the file's bogdy_preset row (off / ps5), written explicitly.
+  const single = !!(gs && gsRow('bogdy_preset'));
+  if (single) { p.chosen = gsShown('bogdy_preset') === 'ps5'; p.available = true; }
+  const d = el('div', 'item ps5-item');
+  d.title = t('ps5.tip');
+  const button = el('button', p.chosen && p.available ? 'primary-lvl ghost' : 'ghost', t('ps5.name'));
+  button.disabled = !p.available;
+  button.setAttribute('aria-pressed', String(!!p.chosen));
+  button.onclick = async () => {
+    const on = !p.chosen;
+    if (on && p.low_vram && !await ask(fill(t('ps5.asklow'), { gb: Math.round((p.vram_mb || 0) / 1024) }))) return;
+    // Every copy (Settings and Analyze my PC) shows the new choice.
+    const done = single ? await gsSet({ bogdy_preset: on ? 'ps5' : 'off' }) : await saveConfig({ preset_ps5: on });
+    if (done) { $$('.ps5-item').forEach((n) => n.replaceWith(ps5Item())); if (!single) toast(t('saved'), 'ok'); }
+  };
+  d.append(button, el('b', 'small', ` ${t(p.chosen ? 'ps5.on' : 'ps5.off')}`), el('p', '', t('ps5.tip')));
+  if (!p.available) d.append(el('p', 'muted small', t('ps5.needs')));
+  else if (p.low_vram) { d.classList.add('warn'); d.append(el('p', 'small', `⚠ ${fill(t('ps5.lowvram'), { gb: Math.round((p.vram_mb || 0) / 1024) })}`)); }
+  return d;
 }
 
 const PICTURE_KEYS = { 'series-s-fsr': 'pic.fsr', '1080p-to-1440p': 'pic.1440', 'native-1440p': 'pic.native', '1080p-fsr': 'pic.1080fsr', 'series-s': 'pic.s', 'series-x': 'pic.x' };
@@ -1646,7 +1928,7 @@ const PICTURE_KEYS = { 'series-s-fsr': 'pic.fsr', '1080p-to-1440p': 'pic.1440', 
 async function applyRecommendation() {
   if (!analysis) return;
   try {
-    // One click: the preset's F1 menu keys the chosen version takes, and the texture room; nothing else.
+    // One click: the preset's F10 menu keys the chosen version takes, and the texture room; nothing else.
     state = await invoke('apply_recommendation');
     renderSettings(); renderChecks(); toast(t('pc.applied'), 'ok');
   } catch (e) { toast(errText(e), 'err'); }
@@ -1713,7 +1995,7 @@ const mb = (b) => (b >= 1073741824 ? `${(b / 1073741824).toFixed(1)} GB` : `${(b
 async function scanClean() {
   const list = $('#clean-list'); list.replaceChildren();
   let items = [];
-  try { items = await invoke('cleanup_scan'); } catch (e) { toast(errText(e), 'err'); }
+  try { items = await invoke('cleanup_scan'); } catch (e) { toast(String(e), 'err'); }
   if (!items.length) list.append(el('div', 'muted', t('clean.empty')));
   for (const it of items) {
     const row = el('label', 'pickrow'); const box = el('input'); box.type = 'checkbox'; box.value = it.id;
@@ -1742,7 +2024,7 @@ async function findTables(loud) {
     else if (r.status === 'invalid') toast(t('tables.invalid'), 'err');
     else if (r.status === 'missing') toast(t('tables.missing'), 'err');
     else if (loud) toast(t('tables.ok'), 'ok');
-  } catch (e) { toast(errText(e), 'err'); }
+  } catch (e) { toast(String(e), 'err'); }
 }
 
 (async () => {
@@ -1835,7 +2117,7 @@ Object.assign(STRINGS.en, {
 let mobileAdded = false;
 async function loadMobile() {
   let s;
-  try { s = await invoke('mobile_state'); } catch (e) { toast(errText(e), 'err'); return; }
+  try { s = await invoke('mobile_state'); } catch (e) { toast(String(e), 'err'); return; }
   const done = { 1: s.installed && s.running, 2: s.vigem, 3: mobileAdded };
   for (const [n, ok] of Object.entries(done)) $(`#mstep-${n}`).classList.toggle('done', !!ok);
 }
@@ -1849,7 +2131,7 @@ async function addToSunshine() {
   loadMobile();
 }
 
-// Launcher 0.2.1: the F1 menu's settings, all of them and the same file; what is kept of the preparation.
+// Launcher 0.2.1: the F10 menu's settings, all of them and the same file; what is kept of the preparation.
 const RECOMMENDED = {
   VICTORY_MENU_PICTURE: 'series-s-fsr', VICTORY_MENU_FSR_QUALITY: 'quality', VICTORY_FSR_VERSION: '',VICTORY_MENU_FRAMEGEN: '2', VICTORY_ANISOTROPY: '16',
   VICTORY_FPS_LINE: '1', VICTORY_PANEL: '0', VICTORY_AMBIENT_FLOOR: '0',VICTORY_FULLSCREEN: '', VICTORY_MOUSE_CAPTURE: '', VICTORY_IME_ENGLISH: '',
@@ -1861,8 +2143,8 @@ Object.assign(STRINGS.es, {
   's.cap': 'Límite de FPS (fotogramas reales; la generación de fotogramas muestra el doble)', 'cap.none': 'Sin límite',
   's.interior': 'Luz en interiores sin luz (la mínima de una habitación sin lámpara ni sol; fuera no cambia nada)',
   'interior.game': 'La del juego', 'interior.low': 'Baja', 'interior.medium': 'Media', 'interior.high': 'Alta',
-  's.fsrver': 'Versión de AMD FSR (3.1 es más rápida en RX 6000/7000 y algo menos nítida)',
-  'fsrver.auto': 'Automática', 'fsrver.31': '3.1 (más rápida, más suave)', 'fsrver.4': '4 (más nítida)',
+  's.fsrver': 'Versión de AMD FSR. Automática usa la más nueva que admite tu tarjeta: FSR 4 (ML) en RX 6000, 7000 y 9000; FSR 3.1 en las demás. En RX 6000/7000, FSR 4 se ve más nítido pero cuesta unos FPS; elige 3.1 si necesitas rendimiento.',
+  'fsrver.auto': 'Automática', 'fsrver.31': '3.1 (más rápida, más suave)', 'fsrver.4': '4 (más nítida; RX 6000 o más nueva)',
   's.sens': 'Velocidad de la cámara con el ratón', 'sens.05': 'Baja', 'sens.1': 'Normal', 'sens.15': 'Alta', 'sens.2': 'Muy alta', 'sens.3': 'La más rápida',
   's.invert': 'Invertir el eje Y de la cámara con el ratón',
   'key.a': 'Teclado: A / confirmar', 'key.b': 'Teclado: B / atrás', 'key.x': 'Teclado: X', 'key.y': 'Teclado: Y',
@@ -1870,9 +2152,9 @@ Object.assign(STRINGS.es, {
   'pad.a': 'Mando: botón A', 'pad.b': 'Mando: botón B', 'pad.x': 'Mando: botón X', 'pad.y': 'Mando: botón Y',
   'pad.adef': 'A (por defecto)', 'pad.bdef': 'B (por defecto)', 'pad.xdef': 'X (por defecto)', 'pad.ydef': 'Y (por defecto)',
   's.skipnote': 'Sin marcar, cada arranque repasa la preparación antes de abrir el juego: con todo ya guardado son unos segundos.',
-  'settings.note': 'Son los mismos ajustes que el menú F1 del juego y el mismo archivo: lo que cambies aquí aparece en F1 y lo que cambies en F1 aparece aquí. Casi todos se aplican en el siguiente arranque.',
+  'settings.note': 'Son los mismos ajustes que el menú F10 del juego y el mismo archivo: lo que cambies aquí aparece en F10 y lo que cambies en F10 aparece aquí. Casi todos se aplican en el siguiente arranque.',
   'settings.version': 'Se muestran los ajustes que acepta la versión elegida: ',
-  'reset.ask': '¿Poner TODOS los ajustes en lo recomendado? También los del ratón, las teclas y el mando elegidos en el menú F1.',
+  'reset.ask': '¿Poner TODOS los ajustes en lo recomendado? También los del ratón, las teclas y el mando elegidos en el menú F10.',
   'cache.title': 'Shaders y pipelines guardados',
   'cache.shaders': 'Shaders: {n} guardados', 'cache.pipes': 'Pipelines: {ready} de {known} hechos', 'cache.lib': '{n} en la biblioteca',
   'cache.last': 'última preparación: {when}', 'cache.rt': ' (ray tracing)',
@@ -1886,8 +2168,8 @@ Object.assign(STRINGS.en, {
   's.cap': 'FPS limit (real frames; frame generation shows twice as many)', 'cap.none': 'No limit',
   's.interior': 'Interior light (the least light of a room no lamp or sun lights; nothing changes out of doors)',
   'interior.game': "The game's", 'interior.low': 'Low', 'interior.medium': 'Medium', 'interior.high': 'High',
-  's.fsrver': 'AMD FSR version (3.1 is faster on RX 6000/7000 and a little softer)',
-  'fsrver.auto': 'Automatic', 'fsrver.31': '3.1 (faster, softer)', 'fsrver.4': '4 (sharper)',
+  's.fsrver': 'AMD FSR version. Automatic uses the newest your card supports: FSR 4 (ML) on RX 6000, 7000 and 9000; FSR 3.1 on others. On RX 6000/7000 FSR 4 looks sharper but costs some FPS; pick 3.1 if you need performance.',
+  'fsrver.auto': 'Automatic', 'fsrver.31': '3.1 (faster, softer)', 'fsrver.4': '4 (sharper; RX 6000 or newer)',
   's.sens': 'Mouse camera speed', 'sens.05': 'Low', 'sens.1': 'Normal', 'sens.15': 'High', 'sens.2': 'Very high', 'sens.3': 'Fastest',
   's.invert': 'Invert mouse camera Y',
   'key.a': 'Keyboard: A / confirm', 'key.b': 'Keyboard: B / back', 'key.x': 'Keyboard: X', 'key.y': 'Keyboard: Y',
@@ -1895,9 +2177,9 @@ Object.assign(STRINGS.en, {
   'pad.a': 'Gamepad: A button', 'pad.b': 'Gamepad: B button', 'pad.x': 'Gamepad: X button', 'pad.y': 'Gamepad: Y button',
   'pad.adef': 'A (default)', 'pad.bdef': 'B (default)', 'pad.xdef': 'X (default)', 'pad.ydef': 'Y (default)',
   's.skipnote': 'Unticked, every start goes over the preparation before the game opens: with everything already kept it takes seconds.',
-  'settings.note': "These are the game's F1 menu settings and the same file: what you change here shows in F1 and what you change in F1 shows here. Most apply at the next start.",
+  'settings.note': "These are the game's F10 menu settings and the same file: what you change here shows in F10 and what you change in F10 shows here. Most apply at the next start.",
   'settings.version': 'Showing the settings the chosen version takes: ',
-  'reset.ask': 'Set ALL settings to the recommended ones? Also the mouse, key and gamepad choices made in the F1 menu.',
+  'reset.ask': 'Set ALL settings to the recommended ones? Also the mouse, key and gamepad choices made in the F10 menu.',
   'cache.title': 'Kept shaders and pipelines',
   'cache.shaders': 'Shaders: {n} kept', 'cache.pipes': 'Pipelines: {ready} of {known} made', 'cache.lib': '{n} in the library',
   'cache.last': 'last preparation: {when}', 'cache.rt': ' (ray tracing)',
@@ -2040,7 +2322,7 @@ function renderPreplay() {
     const vars = { n: c.value ?? '?', files: (c.files || []).join(', ') };
     const d = el('div', `item ${c.level === 'warn' || c.level === 'block' ? 'warn' : ''}`);
     if (c.level === 'unknown') d.append(el('b', '', `? ${fill(t(`pp.${c.code}`), vars)}`), el('p', '', t('pp.unknown')));
-    else d.append(el('b', '', `${c.level === 'info' ? 'ℹ' : '⚠'} ${fill(t(`pp.${c.code}.${c.level}`), vars)}`));
+    else d.append(el('b', '', `${c.level === 'info' ? 'ℹ' : '⚠'} ${fill(tp(`pp.${c.code}.${c.level}`), vars)}`));
     list.append(d);
   }
   const fine = preplay.filter((c) => c.level === 'ok').map((c) => `✓ ${fill(t(`pp.${c.code}`), { n: c.value ?? '?' })}`);
@@ -2056,7 +2338,7 @@ async function showLastRun(session) {
   const body = $('#fps-body'); body.replaceChildren(el('div', 'muted', t('last.loading')));
   try { $('#fps-dialog').showModal(); } catch { /* already open */ }
   let run = null; let live = false;
-  try { run = await invoke('last_run'); live = (await loadPreplay()).some((c) => c.code === 'running' && c.level === 'block'); } catch (e) { toast(errText(e), 'err'); }
+  try { run = await invoke('last_run'); live = (await loadPreplay()).some((c) => c.code === 'running' && c.level === 'block'); } catch (e) { toast(String(e), 'err'); }
   finally { lastRunBusy = false; }
   renderLastRun(run, session, live);
 }
@@ -2109,7 +2391,7 @@ let sizes = null; let measuring = false;
 async function scanSizes() {
   if (measuring) return;
   measuring = true; renderSizes();
-  try { sizes = await invoke('cache_sizes'); } catch (e) { toast(errText(e), 'err'); }
+  try { sizes = await invoke('cache_sizes'); } catch (e) { toast(String(e), 'err'); }
   finally { measuring = false; }
   renderSizes();
 }
@@ -2138,7 +2420,7 @@ Object.assign(STRINGS.es, {
   'fail.code': '(código {code})',
   'fail.dll': 'Falta una DLL: instala Microsoft Visual C++ 2015-2022 x64 y vuelve a probar.',
   'fail.olddll': 'Una DLL del sistema es demasiado antigua: actualiza Windows y el driver de la gráfica.',
-  'fail.cpu': 'Este procesador no tiene una instrucción que usa esta versión: elige la compilación para tu procesador.',
+  'fail.cpu': 'Este procesador no tiene AVX2/FMA (x86-64-v3), que esta versión necesita.',
   'fail.crash': 'El programa se cerró de golpe (a menudo el driver de la gráfica): actualiza el driver y vuelve a probar.',
   'fail.memory': 'Windows se quedó sin memoria: cierra programas o agranda el archivo de paginación.',
   'fail.internal': 'El programa se detuvo tras un error interno.',
@@ -2147,13 +2429,13 @@ Object.assign(STRINGS.es, {
   'fail.nothing': 'El arranque no dejó nada escrito.',
   'fail.src.script': 'Arranque', 'fail.src.log': 'Registro del juego (final)', 'fail.src.console': 'Consola del juego (final)',
   'fail.help': 'Si no sabes qué hacer, copia estas líneas y pásalas en Discord.',
-  'cap.own': 'Límite de FPS: en esta versión se elige en el menú del propio juego (F1).',
+  'cap.own': 'Límite de FPS: en esta versión se elige en el menú del propio juego (F10).',
   's.intro': 'Saltar intro', 's.intronote': 'Desde la beta23: el juego empieza sin la intro. Apagado por defecto.',
   // Launcher 1.3.0: versions (V1.7, V1.8) whose start never reads the settings file.
-  'f1.own': 'En esta versión la imagen, AMD FSR, la generación de fotogramas, el filtrado, el ratón, el teclado, el mando y Discord se eligen en el menú del propio juego (F1) y se guardan junto a tus partidas.',
-  // V1.8 on: the Play page's switches go over the F1 menu.
-  'f1.own.switches': 'En esta versión la imagen, AMD FSR, el filtrado, el ratón, el teclado, el mando y Discord se eligen en el menú del propio juego (F1) y se guardan junto a tus partidas, salvo la generación de fotogramas, el HDR y la calidad de imagen de la página Jugar, que mandan sobre el F1.',
-  'profile.own': 'En esta versión los perfiles no cambian nada: todo se elige en el menú del propio juego (F1).',
+  'f1.own': 'En esta versión la imagen, AMD FSR, la generación de fotogramas, el filtrado, el ratón, el teclado, el mando y Discord se eligen en el menú del propio juego (F10) y se guardan junto a tus partidas.',
+  // V1.8 on: the Play page's switches go over the F10 menu.
+  'f1.own.switches': 'En esta versión la imagen, AMD FSR, el filtrado, el ratón, el teclado, el mando y Discord se eligen en el menú del propio juego (F10) y se guardan junto a tus partidas, salvo la generación de fotogramas, el HDR y la calidad de imagen de la página Jugar, que mandan sobre el F10.',
+  'profile.own': 'En esta versión los perfiles no cambian nada: todo se elige en el menú del propio juego (F10).',
 });
 Object.assign(STRINGS.en, {
   'own.note': "This version carries the texture tables inside it and makes its pipelines in the game. The picture options (FSR, frame generation, FPS cap) are in the game's own menu and are kept beside your saved games; here the console (Series S or X) of the chosen picture is what counts.",
@@ -2167,7 +2449,7 @@ Object.assign(STRINGS.en, {
   'fail.code': '(code {code})',
   'fail.dll': 'A DLL is missing: install Microsoft Visual C++ 2015-2022 x64 and try again.',
   'fail.olddll': 'A system DLL is too old: update Windows and the graphics driver.',
-  'fail.cpu': 'This processor lacks an instruction this version uses: choose the build for your processor.',
+  'fail.cpu': 'This processor lacks AVX2/FMA (x86-64-v3), which this version needs.',
   'fail.crash': 'The program closed suddenly (often the graphics driver): update the driver and try again.',
   'fail.memory': 'Windows ran out of memory: close programs or enlarge the page file.',
   'fail.internal': 'The program stopped itself after an internal error.',
@@ -2176,11 +2458,11 @@ Object.assign(STRINGS.en, {
   'fail.nothing': 'The start left nothing written.',
   'fail.src.script': 'Start', 'fail.src.log': "Game log (end)", 'fail.src.console': "Game console (end)",
   'fail.help': 'If you do not know what to do, copy these lines and share them on Discord.',
-  'cap.own': "FPS cap: in this version it is set in the game's own menu (F1).",
+  'cap.own': "FPS cap: in this version it is set in the game's own menu (F10).",
   's.intro': 'Skip intro', 's.intronote': 'From beta23: the game starts without the intro. Off by default.',
-  'f1.own': "In this version the picture, AMD FSR, frame generation, texture filtering, mouse, keyboard, gamepad and Discord are chosen in the game's own menu (F1) and kept beside your saved games.",
-  'f1.own.switches': "In this version the picture, AMD FSR, texture filtering, mouse, keyboard, gamepad and Discord are chosen in the game's own menu (F1) and kept beside your saved games, except the Play page's frame generation, HDR and image quality, which override the F1 menu.",
-  'profile.own': "In this version profiles change nothing: everything is chosen in the game's own menu (F1).",
+  'f1.own': "In this version the picture, AMD FSR, frame generation, texture filtering, mouse, keyboard, gamepad and Discord are chosen in the game's own menu (F10) and kept beside your saved games.",
+  'f1.own.switches': "In this version the picture, AMD FSR, texture filtering, mouse, keyboard, gamepad and Discord are chosen in the game's own menu (F10) and kept beside your saved games, except the Play page's frame generation, HDR and image quality, which override the F10 menu.",
+  'profile.own': "In this version profiles change nothing: everything is chosen in the game's own menu (F10).",
 });
 
 Object.assign(STRINGS.es, {
@@ -2247,7 +2529,7 @@ function renderMods(s) {
   $('#mods-status').textContent = status;
 }
 async function loadMods() {
-  try { renderMods(await invoke('mods_state')); } catch (e) { toast(errText(e), 'err'); }
+  try { renderMods(await invoke('mods_state')); } catch (e) { toast(String(e), 'err'); }
   loadWebMods();
 }
 // Local entries from the retired community catalog.
@@ -2272,10 +2554,10 @@ async function loadWebMods() {
     const mk = (label, fn, cls = 'ghost') => { const b = document.createElement('button'); b.className = cls; b.textContent = label; b.onclick = fn; btns.append(b); return b; };
     mk(tags[m.id] ? t('wm.update') : t('wm.download'), async (ev) => {
       const b = ev.currentTarget; b.disabled = true;
-      try { await invoke('webmods_install', { id: m.id }); toast(t('wm.done').replace('{name}', m.name), 'ok'); } catch (err) { toast(errText(err), 'err'); }
+      try { await invoke('webmods_install', { id: m.id }); toast(t('wm.done').replace('{name}', m.name), 'ok'); } catch (err) { toast(String(err), 'err'); }
       loadWebMods();
     });
-    if (tags[m.id]) { mk(t('wm.open'), () => invoke('webmods_open', { id: m.id }).catch((err) => toast(errText(err), 'err'))); mk(t('wm.remove'), async () => { try { await invoke('webmods_remove', { id: m.id }); } catch (err) { toast(errText(err), 'err'); } loadWebMods(); }); }
+    if (tags[m.id]) { mk(t('wm.open'), () => invoke('webmods_open', { id: m.id }).catch((err) => toast(String(err), 'err'))); mk(t('wm.remove'), async () => { try { await invoke('webmods_remove', { id: m.id }); } catch (err) { toast(String(err), 'err'); } loadWebMods(); }); }
     mk(t('wm.source'), () => invoke('open_link', { which: 'repo:' + m.repo }).catch(() => {}));
     row.append(title, meta, desc, works, btns); box.append(row);
   }
@@ -2287,20 +2569,20 @@ for (const id of ['bogdy']) {
     try {
       const s = await invoke('mods_install', { id }); renderMods(s);
       toast(t('mods.done').replace('{name}', (s.menus.find((m) => m.id === id) || {}).name || id), 'ok');
-    } catch (e) { toast(errText(e), 'err'); loadMods(); }
+    } catch (e) { toast(String(e), 'err'); loadMods(); }
     b.disabled = false;
   };
   $(`#mods-uninstall-${id}`).onclick = async () => {
-    try { renderMods(await invoke('mods_uninstall', { id })); } catch (e) { toast(errText(e), 'err'); }
+    try { renderMods(await invoke('mods_uninstall', { id })); } catch (e) { toast(String(e), 'err'); }
   };
   $(`#mods-lic-${id}`).onclick = async () => {
-    try { await invoke('mods_licences', { id }); } catch (e) { toast(errText(e), 'err'); }
+    try { await invoke('mods_licences', { id }); } catch (e) { toast(String(e), 'err'); }
   };
 }
 for (const r of document.querySelectorAll('input[name="mods-choice"]')) {
   r.onchange = async () => {
     try { renderMods(await invoke('mods_choose', { choice: r.value })); }
-    catch (e) { toast(errText(e), 'err'); loadMods(); }
+    catch (e) { toast(String(e), 'err'); loadMods(); }
   };
 }
 // After a download: the new version's pipelines made in the background (Play stops it).
@@ -2323,7 +2605,7 @@ T.event.listen('bg-prepare-end', ({ payload: why }) => {
   if (why !== 'cancelled') toast(why || t('bg.done'), why ? 'err' : 'ok');
 });
 
-// Launcher 1.1.0: Storage. Where the game keeps its caches, saved games and F1 settings, how much
+// Launcher 1.1.0: Storage. Where the game keeps its caches, saved games and F10 settings, how much
 // each takes (measured in the background) and the safe things to do with them.
 Object.assign(STRINGS.es, {
   'nav.storage': 'Almacenamiento', 'st.title': 'Almacenamiento', 'st.measure': 'Medir otra vez',
@@ -2340,7 +2622,7 @@ Object.assign(STRINGS.es, {
   'st.c.engine': 'Shaders, pipelines y texturas (V1 y beta23 en adelante)', 'st.c.preload': 'Shaders y pipelines de las betas anteriores a la beta23', 'st.c.old': 'Caché de las primeras betas',
   'st.saves': 'Partidas guardadas',
   'st.savesnote': 'Las partidas (saves) y el almacenamiento local del juego (storage). El launcher nunca las borra: al restaurar, primero hace una copia de las actuales y las aparta.',
-  'st.settings': 'Archivo de ajustes (menú F1)',
+  'st.settings': 'Archivo de ajustes (menú F10)',
   'st.backupdir': 'Carpeta de copias de seguridad', 'st.default': 'Predeterminada',
   'st.open': 'Abrir carpeta', 'st.delete': 'Borrar', 'st.backup': 'Hacer copia ahora', 'st.restore': 'Restaurar copia…', 'st.openbackups': 'Abrir copias',
   'st.measuring': 'midiendo…', 'st.missing': 'no existe (todavía)', 'st.files': '{n} archivos', 'st.modified': 'última modificación: {when}',
@@ -2367,7 +2649,7 @@ Object.assign(STRINGS.en, {
   'st.c.engine': 'Shaders, pipelines and textures (V1 and beta23 on)', 'st.c.preload': 'Shaders and pipelines of the betas before beta23', 'st.c.old': 'Cache of the first betas',
   'st.saves': 'Saved games',
   'st.savesnote': "The saves and the game's local storage. The launcher never deletes them: a restore first backs up the current ones and moves them aside.",
-  'st.settings': 'Settings file (F1 menu)',
+  'st.settings': 'Settings file (F10 menu)',
   'st.backupdir': 'Backup folder', 'st.default': 'Default',
   'st.open': 'Open folder', 'st.delete': 'Delete', 'st.backup': 'Back up now', 'st.restore': 'Restore from backup…', 'st.openbackups': 'Open backups',
   'st.measuring': 'measuring…', 'st.missing': 'not there (yet)', 'st.files': '{n} files', 'st.modified': 'last modified: {when}',
@@ -2512,19 +2794,18 @@ $('#st-backup-default').onclick = () => { try { localStorage.removeItem('backupD
 
 // Launcher 2.1.0: AMD only. A card that is not AMD gets a warning and nothing else: no other path, no other panel.
 Object.assign(STRINGS.es, {
-  'gpu.warn': 'En este PC no se ha encontrado una gráfica AMD. Este port es solo para AMD. Para NVIDIA existe VIctory Suspect — NVIDIA Edition, el proyecto hermano, con su propio repositorio.',
-  'gpu.suspect': 'Ir a VIctory Suspect', 'nv.sub': 'VIctory Suspect · para tarjetas NVIDIA', 'dc.sub': 'Únete a la comunidad',
+  'gpu.warn': 'VIctory Bogdy solo es compatible con tarjetas gráficas AMD.',
+  'dc.sub': 'Únete a la comunidad',
 });
 Object.assign(STRINGS.en, {
-  'gpu.warn': 'No AMD graphics card was found in this PC. This port is AMD-only. For NVIDIA there is VIctory Suspect — NVIDIA Edition, the sister project, with its own repository.',
-  'gpu.suspect': 'Go to VIctory Suspect', 'nv.sub': 'VIctory Suspect · for NVIDIA cards', 'dc.sub': 'Join the community',
+  'gpu.warn': 'VIctory Bogdy is only compatible with AMD graphics cards.',
+  'dc.sub': 'Join the community',
 });
 
 function renderGpu() {
   if (!state) return;
   const g = state.gpu || {};
-  $('#play-amd-profile-field').hidden = !state.amd_nitidez_supported;
-  // The core says what it found: "AMD" or nothing. No AMD card: the warning and the way to VIctory Suspect (NVIDIA).
+  // The core says what it found: "AMD" or nothing. No AMD card: the AMD-only notice.
   $('#gpu-warn-wrap').hidden = !(g.supported && !g.detected);
   $('#gpu-warn').textContent = t('gpu.warn');
 }
@@ -2545,14 +2826,12 @@ function isV22(tag) {
   const [maj, min] = [Number(m[1]), Number(m[2])];
   return maj > 2 || (maj === 2 && min >= 2);
 }
-// V2.2 on: the engine ignores the start picture (V2.3 takes it again), the VRAM reserve and the VICTORY_MENU_* picture
-// settings (its own F1 menu decides), so they are hidden instead of looking like they work.
+// V2.2 on: the engine ignores the start picture (V2.3 takes it again), and the VICTORY_MENU_* picture
+// settings (its own F10 menu decides), so they are hidden instead of looking like they work.
 function hideDeadV22Settings() {
   const v22 = isV22(state?.config?.selected);
   const picture = $('#play-picture')?.closest('.field');
   if (picture) picture.hidden = v22 && !state?.picture_modes;
-  const reserve = $('#texture-reserve-field');
-  if (reserve) reserve.hidden = v22;
   // Only the VICTORY_MENU_* picture fields are dead: the rest of the 'Imagen' panel (FSR version, filtering,
   // interior light, full screen, room for textures, memory and ray tracing) still reaches the engine.
   for (const key of ['VICTORY_MENU_FSR_QUALITY', 'VICTORY_MENU_FRAMEGEN']) {

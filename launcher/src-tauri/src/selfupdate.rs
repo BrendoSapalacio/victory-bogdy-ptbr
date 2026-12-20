@@ -1,16 +1,60 @@
 //! The launcher replaces itself with the newest published one, when the player says so: the file
 //! comes from this repository's releases alone and must match the SHA-256 the project web gives for it (the release's `sha256:` digest or its `SHA256.txt`).
 //! Windows lets a running program be renamed, so the old one steps aside and is deleted by the new.
+//! Linux (launcher 2.2.0) does the same with its own release files ([`LINUX`], [`APPIMAGE`]): a
+//! rename in a folder this user may write, the new file made executable first.
 
 use std::path::{Path, PathBuf};
 
-/// The file of a launcher release.
+/// The file of a launcher release (the Windows program).
 pub const ASSET: &str = "VIctory-Bogdy-Launcher.exe";
 pub const CHECKSUM: &str = "SHA256.txt";
-/// A single sha256sum record, with optional LF or CRLF.
-const RECORD_LEN: u64 = 64 + 2 + ASSET.len() as u64;
 /// No launcher is near this big: a download that is ends.
 pub const MOST: u64 = 200 << 20;
+
+/// The two files of a release a launcher build updates itself from: the program and its one-line
+/// sha256sum record. Each build has its own pair, so `SHA256.txt` keeps the Windows record alone
+/// (launchers 2.0.0 and 2.1.0 read it and take exactly one record).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Kind {
+    pub asset: &'static str,
+    pub checksum: &'static str,
+}
+
+pub const WINDOWS: Kind = Kind { asset: ASSET, checksum: CHECKSUM };
+/// Linux, the program of the `tar.gz` (`linux/install.sh` puts it under `~/.local/share`, where this user may replace it).
+pub const LINUX: Kind = Kind { asset: "VIctory-Bogdy-Launcher-linux-x86_64", checksum: "SHA256-linux.txt" };
+/// Linux, run from an AppImage (`APPIMAGE` set): the AppImage is the file replaced.
+pub const APPIMAGE: Kind = Kind { asset: "VIctory-Bogdy-Launcher-x86_64.AppImage", checksum: "SHA256-appimage.txt" };
+
+/// The pair this build takes: Windows', else the AppImage's when it runs from one, else Linux's program.
+pub fn kind_for(windows: bool, appimage: Option<&str>) -> Kind {
+    if windows {
+        WINDOWS
+    } else if appimage.is_some_and(|p| p.starts_with('/')) {
+        APPIMAGE
+    } else {
+        LINUX
+    }
+}
+
+pub fn current() -> Kind {
+    kind_for(cfg!(launcher_windows), std::env::var("APPIMAGE").ok().as_deref())
+}
+
+/// The file an update replaces: the AppImage when the launcher runs from one (its runtime sets
+/// `APPIMAGE`, an absolute path; the running program is then inside a read-only mount), else the program.
+pub fn program_of(current_exe: PathBuf, windows: bool, appimage: Option<&str>) -> PathBuf {
+    match appimage {
+        Some(p) if !windows && p.starts_with('/') => PathBuf::from(p),
+        _ => current_exe,
+    }
+}
+
+/// A single sha256sum record, with optional LF or CRLF.
+fn record_len(asset: &str) -> u64 {
+    64 + 2 + asset.len() as u64
+}
 
 /// `1.2.3` of a tag `launcher-v1.2.3`.
 pub fn version_of(tag: &str) -> Option<(u32, u32, u32)> {
@@ -20,18 +64,31 @@ pub fn version_of(tag: &str) -> Option<(u32, u32, u32)> {
     (parts.next().is_none() && tag == format!("launcher-v{a}.{b}.{c}")).then_some(version)
 }
 
+#[cfg(test)]
 pub fn checksum_size(size: u64) -> bool {
-    (RECORD_LEN..=RECORD_LEN + 2).contains(&size)
+    checksum_size_for(size, ASSET)
 }
 
+/// The size a single record for `asset` has (with an optional LF or CRLF).
+pub fn checksum_size_for(size: u64, asset: &str) -> bool {
+    let len = record_len(asset);
+    (len..=len + 2).contains(&size)
+}
+
+#[cfg(test)]
 pub fn checksum_record(bytes: &[u8]) -> Option<String> {
-    if !checksum_size(bytes.len() as u64) || !bytes.is_ascii() {
+    checksum_record_for(bytes, ASSET)
+}
+
+/// The SHA-256 of a sidecar that holds one record for `asset` and nothing else.
+pub fn checksum_record_for(bytes: &[u8], asset: &str) -> Option<String> {
+    if !checksum_size_for(bytes.len() as u64, asset) || !bytes.is_ascii() {
         return None;
     }
     let text = std::str::from_utf8(bytes).ok()?;
     let line = text.strip_suffix("\r\n").or_else(|| text.strip_suffix('\n')).unwrap_or(text);
     let (hex, name) = line.split_at(64);
-    if name != format!("  {ASSET}") && name != format!(" *{ASSET}") {
+    if name != format!("  {asset}") && name != format!(" *{asset}") {
         return None;
     }
     sha_of(&format!("sha256:{hex}"))
@@ -67,7 +124,8 @@ pub fn swap(program: &Path, new: &Path) -> Result<(), String> {
 
 /// Deletes the program the last update replaced (it may still be closing), in a thread of its own.
 pub fn clean() {
-    let Ok(program) = std::env::current_exe() else { return };
+    let Ok(exe) = std::env::current_exe() else { return };
+    let program = program_of(exe, cfg!(launcher_windows), std::env::var("APPIMAGE").ok().as_deref());
     let old = old_of(&program);
     if old.is_file() {
         std::thread::spawn(move || {
@@ -92,8 +150,29 @@ pub fn mark_started(dir: &Path, version: &str) {
     let _ = std::fs::write(dir.join(STARTED), format!("{version} {}", std::process::id()));
 }
 
-fn started_by(dir: &Path, pid: u32) -> bool {
-    std::fs::read_to_string(dir.join(STARTED)).is_ok_and(|s| s.split_whitespace().last() == Some(&pid.to_string()))
+fn started_by(dir: &Path, pid: u32, version: &str) -> bool {
+    std::fs::read_to_string(dir.join(STARTED)).is_ok_and(|s| says_started(&s, pid, version, !cfg!(launcher_windows)))
+}
+
+/// Whether the started file's text (`<version> <pid>`) is the new launcher's. Windows: its process
+/// id. Linux also takes the version (the file is deleted before the start, so only the new launcher
+/// writes it): an AppImage's runtime may run the program as a process of its own.
+fn says_started(text: &str, pid: u32, version: &str, by_version: bool) -> bool {
+    let mut words = text.split_whitespace();
+    let first = words.next();
+    let last = words.last().or(first);
+    last == Some(pid.to_string().as_str()) || (by_version && first == Some(version))
+}
+
+/// Linux: the downloaded program must be executable before it takes the old one's place.
+pub fn make_executable(path: &Path) -> Result<(), String> {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o755)).map_err(|e| e.to_string())?;
+    }
+    let _ = path;
+    Ok(())
 }
 
 pub fn failed_version(dir: &Path) -> Option<String> {
@@ -139,7 +218,7 @@ pub fn start_and_watch(
     let mut child = spawn().map_err(|e| failed(e.to_string()))?;
     let end = std::time::Instant::now() + wait;
     loop {
-        if started_by(dir, child.id()) {
+        if started_by(dir, child.id(), version) {
             return Ok(());
         }
         match child.try_wait() {
@@ -183,6 +262,42 @@ mod tests {
         ] {
             assert_eq!(checksum_record(bad.as_bytes()), None);
         }
+    }
+
+    #[test]
+    fn should_keep_one_pair_of_files_per_build() {
+        // Windows stays exactly as launchers 2.0.0 and 2.1.0 read it.
+        assert_eq!(kind_for(true, Some("/x.AppImage")), Kind { asset: "VIctory-Bogdy-Launcher.exe", checksum: "SHA256.txt" });
+        assert_eq!(kind_for(false, None), LINUX);
+        assert_eq!(kind_for(false, Some("/home/ana/Apps/VIctory.AppImage")), APPIMAGE);
+        assert_eq!(kind_for(false, Some("relative.AppImage")), LINUX, "only an absolute APPIMAGE counts");
+        // Three different files, so no sidecar ever holds two records.
+        assert!(WINDOWS.checksum != LINUX.checksum && LINUX.checksum != APPIMAGE.checksum && WINDOWS.checksum != APPIMAGE.checksum);
+        assert_eq!(program_of(PathBuf::from("/tmp/.mount_x/usr/bin/victory-bogdy-launcher"), false, Some("/home/ana/V.AppImage")), PathBuf::from("/home/ana/V.AppImage"));
+        assert_eq!(program_of(PathBuf::from("/home/ana/.local/share/victory-bogdy/launcher/victory-bogdy-launcher"), false, None), PathBuf::from("/home/ana/.local/share/victory-bogdy/launcher/victory-bogdy-launcher"));
+        assert_eq!(program_of(PathBuf::from(r"C:\L\VIctory-Bogdy-Launcher.exe"), true, Some("/x")), PathBuf::from(r"C:\L\VIctory-Bogdy-Launcher.exe"));
+    }
+
+    #[test]
+    fn should_read_a_linux_sidecar_by_its_own_name_only() {
+        let hex = "cd".repeat(32);
+        for kind in [LINUX, APPIMAGE] {
+            let record = format!("{hex}  {}\n", kind.asset);
+            assert!(checksum_size_for(record.len() as u64, kind.asset));
+            assert_eq!(checksum_record_for(record.as_bytes(), kind.asset), Some(hex.clone()));
+            // The Windows name in a Linux sidecar (and the other way) is refused.
+            assert_eq!(checksum_record_for(format!("{hex}  {ASSET}\n").as_bytes(), kind.asset), None);
+            assert_eq!(checksum_record(record.as_bytes()), None);
+        }
+    }
+
+    #[test]
+    fn should_know_the_new_launcher_started() {
+        assert!(says_started("2.3.0 4242", 4242, "2.3.0", false));
+        assert!(!says_started("2.3.0 4243", 4242, "2.3.0", false), "Windows: by its process id");
+        assert!(says_started("2.3.0 4243", 4242, "2.3.0", true), "Linux: the AppImage may run it as another process");
+        assert!(!says_started("2.2.0 4243", 4242, "2.3.0", true), "an older launcher's file is not the new one's");
+        assert!(!says_started("", 4242, "2.3.0", true));
     }
 
     #[test]

@@ -310,6 +310,11 @@ pub fn reason(code: Option<i32>) -> String {
         0xC000_0017 | 0xC000_012D => "Windows ran out of memory: close other programs or enlarge the page file",
         0xC000_0409 => "the preparation stopped itself after an internal error",
         1 | 101 => "the preparation reported an error: its log says which",
+        // V2.8: no AMD card (the engine's own refusal, Windows and Linux).
+        25 => crate::platform::AMD_ONLY_TEXT,
+        30 => "this processor lacks x86-64-v3 (AVX2, BMI1/2, FMA), which this version is built for",
+        // V2.8: the start scripts of two versions in one folder.
+        32 => "mixed install: this version's folder holds scripts of another version. Uninstall it and install it again",
         _ => "the preparation failed",
     };
     format!("{why} (code {code}, 0x{:08X}). What was finished is kept.", code as u32)
@@ -487,6 +492,10 @@ mod tests {
         assert!(reason(Some(-1073741515)).contains("Visual C++"));
         assert!(reason(Some(-1073741795)).contains("processor"));
         assert!(reason(Some(7)).contains("code 7"));
+        assert!(reason(Some(25)).starts_with("VIctory Bogdy solo es compatible con tarjetas gráficas AMD."));
+        assert!(!reason(Some(25)).to_lowercase().contains("suspect"));
+        assert!(reason(Some(32)).contains("mixed install"));
+        assert!(reason(Some(30)).contains("x86-64-v3"));
     }
 
     #[test]
