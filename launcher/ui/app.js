@@ -384,6 +384,31 @@ Object.assign(STRINGS.pt, {
   'fail.nodriver.linux': 'Foi detectada uma placa Radeon sem um driver AMD em uso. Instale o Mesa 25.0 ou mais recente (RADV) e tente novamente.',
 });
 
+
+// Revisão adicional: rótulos curtos que ainda herdavam o texto em espanhol.
+Object.assign(STRINGS.pt, {
+  'hero.sub': 'Port experimental para PC com placas AMD',
+  'pic.native': '1440p nativo',
+  'pic.fsr': 'Series S + AMD FSR · recomendado',
+  'play.cameraAuto': 'Automático',
+  's.rt': 'Ray tracing',
+  'fg.fsr': 'AMD FSR 2X',
+  'fg.xess': 'XeSS',
+  'versions.all': 'Todas',
+  'versions.betas': 'Versões beta',
+  'versions.installed': 'Instaladas',
+  'open.logs': 'Abrir arquivos de registro',
+  'q.balanced': 'Equilibrado',
+  'settings.aniso': 'Filtragem de texturas',
+  'build.auto': 'Automática (recomendado)',
+  'chk.pwsh': 'PowerShell 7',
+  'chk.proton': 'Proton / GE-Proton',
+  'latest': 'MAIS RECENTE',
+  'newVersion': 'Há uma nova versão disponível: ',
+  'installNew': 'Instalar',
+  'settings.exp': 'Modo de teste (avançado)',
+});
+
 let lang = (() => {
   try {
     const saved = String(localStorage.getItem('lang') || 'es').trim().toLowerCase();
