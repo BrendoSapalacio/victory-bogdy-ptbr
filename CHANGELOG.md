@@ -88,7 +88,7 @@
 - [Source code](https://git.gtahub.st/ByBogdy/victory-bogdy/src/tag/v2.4.0) · [Report a problem](https://git.gtahub.st/ByBogdy/victory-bogdy/issues)
 
 
-## 2026-12-21 — revisão PT-BR do launcher 2.3.0
+## 2026-12-21 — revisão PT-BR da interface na branch main (base 2.2.0)
 
 - Tradução completa das mensagens do painel de dependências para português brasileiro.
 - Idioma inicial do documento definido como `pt-BR`.
