@@ -102,3 +102,6 @@
 
 
 - Removida a herança do catálogo espanhol: PT-BR agora é um catálogo independente, com 879 chaves explícitas e cobertura de todas as 668 chaves encontradas nas extensões do catálogo espanhol.
+
+
+- Corrigida a opção “Fechar o launcher ao iniciar o jogo”: o texto e a explicação agora descrevem corretamente o fechamento do launcher, não do jogo.
