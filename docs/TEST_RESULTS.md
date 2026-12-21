@@ -183,3 +183,8 @@ Base: pacote-fonte local `victory-bogdy-2.3.0-ptbr-source.zip` e arquivos corres
 - Auditoria do painel de dependências: 56 chaves; todas cobertas pelo catálogo `STRINGS.pt`.
 - Foram corrigidos o idioma inicial do HTML (`pt-BR`), textos acessíveis de botões e todas as mensagens do painel de dependências.
 - Limitações: não foi feita compilação Tauri nem validação visual em uma instalação Windows; este registro não afirma que todas as strings dinâmicas e todos os documentos do repositório estejam traduzidos.
+
+
+## 2026-12-21 — validação do fallback PT-BR
+
+O catálogo principal agora prioriza a tradução PT-BR e usa inglês como fallback para chaves ainda não traduzidas, evitando que uma lacuna apareça em espanhol. A mesma regra foi aplicada ao texto específico de Linux e ao painel de dependências. Os arquivos remotos `app.js` e `deps.js` foram analisados pelo parser JavaScript do runtime: ambos passaram. A auditoria de HTML continua com 284 chaves sem ausências.
