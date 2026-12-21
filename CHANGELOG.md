@@ -99,3 +99,6 @@
 
 
 - Ajustado o fallback do catálogo para que uma chave PT-BR ausente não exiba espanhol; nesses casos, usa inglês até que a tradução correspondente seja adicionada.
+
+
+- Removida a herança do catálogo espanhol: PT-BR agora é um catálogo independente, com 879 chaves explícitas e cobertura de todas as 668 chaves encontradas nas extensões do catálogo espanhol.
