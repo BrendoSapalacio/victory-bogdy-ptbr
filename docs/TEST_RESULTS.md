@@ -173,9 +173,9 @@ Future entries must include the exact source basis, commands, scenario, duration
 Published artifact follow-up: five server digests/tag source and eleven ZIP entries verified. ZIP SHA-256: 5dcd3259e1b3634b7e8a15afddc57fe1c19f41001ab5d51479aa04287b20c171. Exact executable preparation completed: 25,782 cached/203 unsupported shaders in 288s, all 512 bounded used PSOs made in6s with zero refused/crashed workers in the batch. Old70bad markers retained; not full-library preparation. Actual beta.6 gameplay remains unverified.
 
 
-## 2026-12-21 — auditoria da interface PT-BR
+## 2026-12-21 — auditoria da interface PT-BR (branch main, base 2.2.0)
 
-Base: pacote-fonte local `victory-bogdy-2.3.0-ptbr-source.zip` e arquivos correspondentes publicados na branch `main`.
+Base: arquivos atualmente publicados na branch `main`; a versão declarada em `launcher/package.json` e `launcher/src-tauri/Cargo.toml` é 2.2.0. O pacote-fonte 2.3.0 local ainda não foi integrado a esta branch.
 
 - `node --check launcher/ui/app.js`: passou.
 - `node --check launcher/ui/deps.js`: passou.
