@@ -153,3 +153,8 @@ Published artifact follow-up: five server digests/tag source and eleven ZIP entr
 A branch `main` recebeu correções incrementais na interface: idioma inicial `pt-BR`, textos acessíveis em português, catálogo independente sem herança de espanhol, tradução completa do painel de dependências e fallback para inglês apenas quando uma chave estiver ausente. A auditoria estática encontrou 284 referências de tradução no HTML sem chaves ausentes; 56 chaves do painel de dependências têm tradução PT-BR. Os arquivos JavaScript remotos passaram pelo parser.
 
 **Limite importante:** o código atualmente publicado nesta branch ainda declara launcher 2.2.0 em `launcher/package.json` e `launcher/src-tauri/Cargo.toml`. O pacote-fonte 2.3.0 recebido localmente ainda não foi integrado nem publicado. Não há build Tauri ou teste visual Windows verificado para este checkpoint. Próxima ação: integrar a árvore 2.3.0 completa preservando o catálogo PT-BR e validar todos os textos dinâmicos antes de publicar.
+
+
+### Revisão de tradução adicional — 2026-12-21
+
+Corrigida uma tradução semanticamente incorreta na configuração que fecha o launcher quando o jogo é iniciado. O rótulo e a descrição agora deixam claro que quem será fechado é o launcher, enquanto o jogo continua em execução. Validação do arquivo `app.js`: sintaxe aprovada; as 284 chaves referenciadas no HTML estão cobertas pelo catálogo PT-BR.
