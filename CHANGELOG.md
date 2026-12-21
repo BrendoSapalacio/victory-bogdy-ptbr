@@ -105,3 +105,6 @@
 
 
 - Corrigida a opção “Fechar o launcher ao iniciar o jogo”: o texto e a explicação agora descrevem corretamente o fechamento do launcher, não do jogo.
+
+
+- Corrigido o idioma da primeira execução: sem preferência salva, o launcher agora inicia em português brasileiro (inclusive se o armazenamento local estiver indisponível). Inglês e espanhol continuam selecionáveis.
