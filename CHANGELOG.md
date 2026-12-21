@@ -96,3 +96,6 @@
 - Auditoria estática: 284 chaves de tradução referenciadas no HTML, sem chaves ausentes no catálogo do aplicativo; 56 chaves do painel de dependências, todas com tradução PT-BR.
 - Validação de sintaxe JavaScript executada localmente com Node.js para `app.js` e `deps.js`.
 - A compilação Tauri e o teste visual em Windows ainda não foram executados.
+
+
+- Ajustado o fallback do catálogo para que uma chave PT-BR ausente não exiba espanhol; nesses casos, usa inglês até que a tradução correspondente seja adicionada.
