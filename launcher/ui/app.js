@@ -434,10 +434,10 @@ let lang = (() => {
     return 'es';
   } catch { return 'es'; }
 })();
-const t = (k) => (STRINGS[lang] || STRINGS.es)[k] ?? STRINGS.es[k] ?? k;
+const t = (k) => (STRINGS[lang] || STRINGS.es)[k] ?? (lang === 'pt' ? STRINGS.en[k] : STRINGS.es[k]) ?? k;
 // Linux: the `.linux` twin of a text that names Windows, when there is one.
 // Called only after the page has its state (`state` is declared further down, before any drawing).
-const tp = (k) => (state?.platform === 'linux' && (STRINGS[lang][`${k}.linux`] ?? STRINGS.es[`${k}.linux`]) ? t(`${k}.linux`) : t(k));
+const tp = (k) => (state?.platform === 'linux' && (STRINGS[lang][`${k}.linux`] ?? (lang === 'pt' ? STRINGS.en[`${k}.linux`] : STRINGS.es[`${k}.linux`])) ? t(`${k}.linux`) : t(k));
 
 // Safe start after a crash (V2.4 on).
 Object.assign(STRINGS.es, {
