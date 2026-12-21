@@ -158,3 +158,8 @@ A branch `main` recebeu correções incrementais na interface: idioma inicial `p
 ### Revisão de tradução adicional — 2026-12-21
 
 Corrigida uma tradução semanticamente incorreta na configuração que fecha o launcher quando o jogo é iniciado. O rótulo e a descrição agora deixam claro que quem será fechado é o launcher, enquanto o jogo continua em execução. Validação do arquivo `app.js`: sintaxe aprovada; as 284 chaves referenciadas no HTML estão cobertas pelo catálogo PT-BR.
+
+
+### Idioma inicial — correção adicional
+
+A preferência de idioma sem valor salvo agora assume `pt` em vez de `es`. Se o armazenamento local estiver indisponível, o fallback também é português brasileiro. As opções explícitas de inglês e espanhol continuam funcionando. O arquivo `app.js` passou novamente pelo parser JavaScript.
