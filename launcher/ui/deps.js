@@ -68,6 +68,28 @@ Object.assign(STRINGS.pt, {
   'dep.offline': 'Sem conexão: os componentes ausentes que precisam ser baixados exigem acesso à internet pelo menos uma vez.',
 });
 
+
+Object.assign(STRINGS.pt, {
+  'dep.title': 'Dependências deste PC',
+  'dep.intro': 'Requisitos do jogo e do launcher. Os itens que o launcher consegue instalar automaticamente têm o botão “Instalar” (download da Microsoft ou do site do projeto, com assinatura ou SHA-256 verificados). Os demais são apenas informativos.',
+  'dep.install': 'Instalar', 'dep.installing': 'Instalando…', 'dep.installed': 'Instalado', 'dep.official': 'Abrir página oficial', 'dep.failed': 'Não foi possível instalar: ',
+  'dep.vc': 'Visual C++ x64', 'dep.vc.ok': 'Instalado e atualizado.', 'dep.vc.warn': 'A versão é anterior a {detail}: o launcher pode atualizá-la (o Windows solicitará permissão).', 'dep.vc.missing': 'Não encontrado. O launcher baixa o instalador da Microsoft e o instala (o Windows solicitará permissão).',
+  'dep.webview2': 'WebView2', 'dep.webview2.ok': 'Instalado (utilizado pela janela do launcher).', 'dep.webview2.missing': 'Não encontrado. O launcher baixa o instalador da Microsoft e faz a instalação.',
+  'dep.pwsh': 'PowerShell 7', 'dep.pwsh.ok': 'Encontrado ({detail}). Utilizado pelos scripts do jogo.', 'dep.pwsh.missing': 'Não encontrado. O launcher baixa uma cópia portátil verificada por SHA-256 (sem alterar o PATH).',
+  'dep.driver': 'Driver AMD', 'dep.driver.ok': 'Atualizado para sua placa.', 'dep.driver.info': 'Está funcionando. Recomendado: Adrenalin 26.12.1 ou mais recente (driver {detail} ou superior).', 'dep.driver.warn': 'Muito antigo para sua placa (pode afetar a regularidade da geração de quadros). Recomendado: {detail} ou superior, disponível na página oficial da AMD. A AMD não permite instalar o driver por outro programa.', 'dep.driver.unknown': 'Não foi possível identificar a versão do driver.',
+  'dep.mf': 'Media Foundation e XAudio2', 'dep.mf.ok': 'Disponíveis no Windows.', 'dep.mf.warn': 'Faltam {detail} (Windows N/KN sem o Media Feature Pack). O vídeo e o áudio locais do jogo podem apresentar falhas. Adicione o recurso pelo Windows (Recursos opcionais).',
+  'dep.bundled': 'Bibliotecas do jogo (D3D12, FSR, XeSS, SDL3)', 'dep.bundled.ok': 'Verificadas por SHA-256.', 'dep.bundled.missing': 'Não correspondem ao esperado ou estão ausentes: {detail}. O launcher irá restaurá-las com verificação.',
+  'dep.lossless': 'Lossless Scaling', 'dep.lossless.ok': 'Não instalado.', 'dep.lossless.info': 'Instalado. Se utilizado junto com a geração de quadros do jogo, haverá sobreposição. Escolha apenas um. (Apenas informativo: o launcher nunca instala nem modifica esse programa.)', 'dep.lossless.warn': 'Está em execução. Junto com a geração de quadros do jogo, aumenta a latência. Feche um dos dois.',
+  'dep.afmf': 'AFMF (geração de quadros do driver)', 'dep.afmf.ok': 'Desativado.', 'dep.afmf.info': 'Não foi possível verificar o estado. Se estiver ativado no Adrenalin junto com a geração de quadros do jogo, desative um dos dois.', 'dep.afmf.warn': 'Ativado no driver. Junto com a geração de quadros do jogo, causa sobreposição. Desative um dos dois no Adrenalin.',
+  'dep.restart': 'Reinicialização pendente', 'dep.restart.warn': 'Um instalador da Microsoft solicitou a reinicialização do Windows para concluir a instalação. Reinicie antes de jogar.',
+  'dep.tool': 'Ferramenta', 'dep.tool.ok': 'Instalada.', 'dep.tool.missing': '{detail} não foi encontrada. Instale-a pelo gerenciador de pacotes da sua distribuição.',
+  'dep.proton': 'Proton', 'dep.proton.ok': 'Encontrado.', 'dep.proton.missing': 'Não encontrado ({detail}). Extraia o GE-Proton em ~/.local/share/Steam/compatibilitytools.d ou instale o Proton Experimental pela Steam.', 'dep.proton.unknown': 'Não foi possível verificar.',
+  'dep.vkd3d': 'vkd3d-proton (Direct3D 12 sobre Vulkan)', 'dep.vkd3d.ok': 'Incluído na versão do Proton selecionada.', 'dep.vkd3d.unknown': 'Não encontrado na pasta dessa versão do Proton (a estrutura varia entre versões; não foi possível confirmar). Se o jogo não iniciar, use uma versão recente do GE-Proton.',
+  'dep.avx2': 'Processador com AVX2', 'dep.avx2.ok': 'Sim.', 'dep.avx2.missing': 'Não: o mecanismo do jogo exige AVX2.', 'dep.avx2.unknown': 'Não foi possível verificar.',
+  'dep.compiler': 'Compilador de shaders da Microsoft', 'dep.compiler.ok': 'Disponível.', 'dep.compiler.missing': 'Não encontrado. O launcher pode baixá-lo com linux/setup.sh --install-compiler (requer curl, cabextract e sha256sum; arquivo verificado por SHA-256).',
+  'dep.offline': 'Sem conexão: os componentes ausentes que precisam ser baixados exigem acesso à internet pelo menos uma vez.'
+});
+
 const DEP_ICON = { ok: '✓', info: 'ℹ', warn: '⚠', missing: '✖', unknown: '?' };
 let depsBusy = false;
 
