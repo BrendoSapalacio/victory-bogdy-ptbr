@@ -86,3 +86,13 @@
 - [V2.4.0](https://git.gtahub.st/ByBogdy/victory-bogdy/releases/tag/v2.4.0) is the current Windows x64 engine. The download has four parts. [Installation](README.md) · [Instalación](README.es.md)
 - [Changes and measurements](docs/releases/v2.4.0.md) · [Test records](docs/TEST_RESULTS.md)
 - [Source code](https://git.gtahub.st/ByBogdy/victory-bogdy/src/tag/v2.4.0) · [Report a problem](https://git.gtahub.st/ByBogdy/victory-bogdy/issues)
+
+
+## 2026-12-21 — revisão PT-BR do launcher 2.3.0
+
+- Tradução completa das mensagens do painel de dependências para português brasileiro.
+- Idioma inicial do documento definido como `pt-BR`.
+- Corrigidos os textos acessíveis dos botões de fechar, Ko-fi e site do projeto.
+- Auditoria estática: 284 chaves de tradução referenciadas no HTML, sem chaves ausentes no catálogo do aplicativo; 56 chaves do painel de dependências, todas com tradução PT-BR.
+- Validação de sintaxe JavaScript executada localmente com Node.js para `app.js` e `deps.js`.
+- A compilação Tauri e o teste visual em Windows ainda não foram executados.
