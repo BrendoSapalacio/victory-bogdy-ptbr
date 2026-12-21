@@ -427,11 +427,12 @@ Object.assign(STRINGS.pt, {
 
 let lang = (() => {
   try {
-    const saved = String(localStorage.getItem('lang') || 'es').trim().toLowerCase();
+    const saved = String(localStorage.getItem('lang') || 'pt').trim().toLowerCase();
     if (saved === 'pt' || saved.startsWith('pt-')) return 'pt';
     if (saved === 'en' || saved.startsWith('en-')) return 'en';
-    return 'es';
-  } catch { return 'es'; }
+    if (saved === 'es' || saved.startsWith('es-')) return 'es';
+    return 'pt';
+  } catch { return 'pt'; }
 })();
 const t = (k) => (STRINGS[lang] || STRINGS.es)[k] ?? (lang === 'pt' ? STRINGS.en[k] : STRINGS.es[k]) ?? k;
 // Linux: the `.linux` twin of a text that names Windows, when there is one.
