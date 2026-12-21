@@ -188,3 +188,8 @@ Base: pacote-fonte local `victory-bogdy-2.3.0-ptbr-source.zip` e arquivos corres
 ## 2026-12-21 — validação do fallback PT-BR
 
 O catálogo principal agora prioriza a tradução PT-BR e usa inglês como fallback para chaves ainda não traduzidas, evitando que uma lacuna apareça em espanhol. A mesma regra foi aplicada ao texto específico de Linux e ao painel de dependências. Os arquivos remotos `app.js` e `deps.js` foram analisados pelo parser JavaScript do runtime: ambos passaram. A auditoria de HTML continua com 284 chaves sem ausências.
+
+
+## 2026-12-21 — independência do catálogo PT-BR
+
+Auditoria do arquivo remoto `launcher/ui/app.js`: 668 chaves nas extensões do catálogo espanhol; 879 chaves explícitas no catálogo PT-BR (297 no bloco principal e 700 nas extensões, com sobreposições); nenhuma chave espanhola auditada ficou sem tradução PT-BR. Removida a expansão `...STRINGS.es`, que poderia mascarar lacunas mostrando textos em espanhol. O catálogo agora fica independente; o fallback do renderizador é inglês quando uma chave realmente não existir. Parser JavaScript do arquivo remoto aprovado.
