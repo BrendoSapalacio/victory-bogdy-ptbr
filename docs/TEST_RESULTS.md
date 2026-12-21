@@ -171,3 +171,15 @@ The first draft binary's privacy scan found an embedded source-workspace path in
 Future entries must include the exact source basis, commands, scenario, duration, trial count, cache state, outcome and limitations. Record negative results; do not silently replace them with later successes. Public summaries must omit personal data and proprietary material.
 
 Published artifact follow-up: five server digests/tag source and eleven ZIP entries verified. ZIP SHA-256: 5dcd3259e1b3634b7e8a15afddc57fe1c19f41001ab5d51479aa04287b20c171. Exact executable preparation completed: 25,782 cached/203 unsupported shaders in 288s, all 512 bounded used PSOs made in6s with zero refused/crashed workers in the batch. Old70bad markers retained; not full-library preparation. Actual beta.6 gameplay remains unverified.
+
+
+## 2026-12-21 — auditoria da interface PT-BR
+
+Base: pacote-fonte local `victory-bogdy-2.3.0-ptbr-source.zip` e arquivos correspondentes publicados na branch `main`.
+
+- `node --check launcher/ui/app.js`: passou.
+- `node --check launcher/ui/deps.js`: passou.
+- Auditoria de referências HTML: 284 chaves distintas `data-i18n`, `data-i18n-tt` e `data-i18n-ph`; nenhuma ausente no catálogo do aplicativo.
+- Auditoria do painel de dependências: 56 chaves; todas cobertas pelo catálogo `STRINGS.pt`.
+- Foram corrigidos o idioma inicial do HTML (`pt-BR`), textos acessíveis de botões e todas as mensagens do painel de dependências.
+- Limitações: não foi feita compilação Tauri nem validação visual em uma instalação Windows; este registro não afirma que todas as strings dinâmicas e todos os documentos do repositório estejam traduzidos.
