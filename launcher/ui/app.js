@@ -208,8 +208,8 @@ Object.assign(STRINGS.en, {
   'clean.scan': 'Find', 'clean.delete': 'Delete the ticked ones', 'clean.ask': 'Delete the ticked items? This cannot be undone.', 'clean.freed': 'Freed: ', 'clean.empty': 'Nothing to free.',
   'kind.version': 'Version not chosen', 'kind.partial': 'Unfinished download', 'kind.logs': 'logs older than 30 days',
 });
-// Brazilian Portuguese: keep the complete Spanish catalog as a safe fallback while
-// translating the launcher-facing labels and the most common settings here.
+// Brazilian Portuguese: a separate, explicit catalog. Every key in the Spanish
+// catalog is translated below or in the PT-BR extensions further down this file.
 STRINGS.pt = {
   'nav.play':'Jogar', 'nav.versions':'Versões', 'nav.settings':'Configurações', 'nav.news':'Notícias',
   'hero.sub':'Port experimental para AMD', 'play.version':'Versão', 'play.picture':'Imagem', 'play.button':'JOGAR',
