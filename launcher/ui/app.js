@@ -211,7 +211,6 @@ Object.assign(STRINGS.en, {
 // Brazilian Portuguese: keep the complete Spanish catalog as a safe fallback while
 // translating the launcher-facing labels and the most common settings here.
 STRINGS.pt = {
-  ...STRINGS.es,
   'nav.play':'Jogar', 'nav.versions':'Versões', 'nav.settings':'Configurações', 'nav.news':'Notícias',
   'hero.sub':'Port experimental para AMD', 'play.version':'Versão', 'play.picture':'Imagem', 'play.button':'JOGAR',
   'pic.game':'Como no menu do jogo (F10)', 'pic.1440':'1440p (cena em 1080p)', 'pic.native':'1440p nativo', 'pic.fsr':'Series S + AMD FSR · recomendado',
