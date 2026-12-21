@@ -146,3 +146,10 @@ The tested alpha package is published as v0.1.0-alpha.1. Its source is bd71936; 
 Next concrete action: adapt the NVIDIA reference's shader preparation, known-PSO recording/replay and portable memory/descriptor paths into an AMD experimental version, preserving the tested alpha. Compare under equivalent conditions; do not confuse frame generation with higher base FPS or assert that 15 FPS from an older user-reported build is a reproduced benchmark.
 
 Published artifact follow-up: five server digests/tag source and eleven ZIP entries verified. ZIP SHA-256: 5dcd3259e1b3634b7e8a15afddc57fe1c19f41001ab5d51479aa04287b20c171. Exact executable preparation completed: 25,782 cached/203 unsupported shaders in 288s, all 512 bounded used PSOs made in6s with zero refused/crashed workers in the batch. Old70bad markers retained; not full-library preparation. Actual beta.6 gameplay remains unverified.
+
+
+## Tradução PT-BR — checkpoint 2026-12-21
+
+A branch `main` recebeu correções incrementais na interface: idioma inicial `pt-BR`, textos acessíveis em português, catálogo independente sem herança de espanhol, tradução completa do painel de dependências e fallback para inglês apenas quando uma chave estiver ausente. A auditoria estática encontrou 284 referências de tradução no HTML sem chaves ausentes; 56 chaves do painel de dependências têm tradução PT-BR. Os arquivos JavaScript remotos passaram pelo parser.
+
+**Limite importante:** o código atualmente publicado nesta branch ainda declara launcher 2.2.0 em `launcher/package.json` e `launcher/src-tauri/Cargo.toml`. O pacote-fonte 2.3.0 recebido localmente ainda não foi integrado nem publicado. Não há build Tauri ou teste visual Windows verificado para este checkpoint. Próxima ação: integrar a árvore 2.3.0 completa preservando o catálogo PT-BR e validar todos os textos dinâmicos antes de publicar.
